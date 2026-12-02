@@ -141,10 +141,23 @@ function attachFrame(t) {
 		renderTabs();
 	});
 	el.addEventListener("load", () => {
+		let doc = null;
 		try {
-			const dt = el.contentDocument && el.contentDocument.title;
-			if (dt) t.title = dt;
+			doc = el.contentDocument;
 		} catch {}
+		// First page can race the network engine starting up ("wasm not loaded yet").
+		// If that happens, reload the tab once automatically.
+		const body = (doc && doc.body && doc.body.innerText) || "";
+		if (/wasm not loaded/i.test(body)) {
+			if (!t.retried) {
+				t.retried = true;
+				setTimeout(() => t.frame.reload(), 1000);
+			}
+			return;
+		}
+		t.retried = false;
+		const dt = doc && doc.title;
+		if (dt && dt !== "Scramjet") t.title = dt;
 		if (t === active) updateTitle();
 		renderTabs();
 	});
