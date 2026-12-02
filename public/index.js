@@ -33,7 +33,24 @@ async function ensureReady() {
 	if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
 		await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
 	}
+	await warmUp();
 	ready = true;
+}
+
+// The network engine (libcurl) loads in the background. Wait until it answers
+// with anything other than "wasm not loaded yet" before opening the first page.
+async function warmUp() {
+	if (!BareMux.BareClient) return;
+	const client = new BareMux.BareClient();
+	for (let i = 0; i < 40; i++) {
+		try {
+			await client.fetch("https://www.wikipedia.org/", { method: "HEAD" });
+			return;
+		} catch (e) {
+			if (!/wasm not loaded/i.test(String(e && e.message))) return; // engine is up
+		}
+		await new Promise((r) => setTimeout(r, 300));
+	}
 }
 
 // ---------- tabs ----------
@@ -149,13 +166,11 @@ function attachFrame(t) {
 		// If that happens, reload the tab once automatically.
 		const body = (doc && doc.body && doc.body.innerText) || "";
 		if (/wasm not loaded/i.test(body)) {
-			if (!t.retried) {
-				t.retried = true;
-				setTimeout(() => t.frame.reload(), 1000);
-			}
+			t.retries = (t.retries || 0) + 1;
+			if (t.retries <= 5) setTimeout(() => t.frame.reload(), 1500);
 			return;
 		}
-		t.retried = false;
+		t.retries = 0;
 		const dt = doc && doc.title;
 		if (dt && dt !== "Scramjet") t.title = dt;
 		if (t === active) updateTitle();
@@ -167,6 +182,10 @@ async function navigate(t, input) {
 	const text = (input || "").trim();
 	if (!text) return;
 
+	if (!ready) {
+		t.title = "Starting…";
+		renderTabs();
+	}
 	try {
 		await ensureReady();
 	} catch (err) {
