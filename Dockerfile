@@ -7,7 +7,8 @@ WORKDIR /app
 RUN apk add --no-cache python3 make g++ && corepack enable
 
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --prod --frozen-lockfile
+# --no-frozen-lockfile: lets the build add packages that are not in pnpm-lock.yaml yet
+RUN pnpm install --prod --no-frozen-lockfile
 
 COPY . .
 
