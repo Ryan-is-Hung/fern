@@ -107,6 +107,8 @@
 				f.setAttribute("allow", "fullscreen; autoplay; clipboard-read; clipboard-write");
 				f.setAttribute("allowfullscreen", "");
 				d.body.appendChild(f);
+				// Swap this tab over to Google so its back button skips this site.
+				location.replace("https://www.google.com");
 				return true;
 			}
 
