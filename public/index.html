@@ -89,14 +89,14 @@
 			"use strict";
 			// Opens the proxy (/app.html) inside a real about:blank tab.
 			const nativeOpen = window.open.bind(window);
-			document.getElementById("open").addEventListener("click", () => {
+			function openCloak() {
 				let w = null;
 				try {
 					w = nativeOpen("about:blank", "_blank");
 				} catch {}
 				if (!w || w.closed) {
 					document.getElementById("msg").style.display = "block";
-					return;
+					return false;
 				}
 				const d = w.document;
 				d.title = "about:blank";
@@ -107,6 +107,26 @@
 				f.setAttribute("allow", "fullscreen; autoplay; clipboard-read; clipboard-write");
 				f.setAttribute("allowfullscreen", "");
 				d.body.appendChild(f);
+				return true;
+			}
+
+			// Bottom-right button
+			document.getElementById("open").addEventListener("click", openCloak);
+
+			// Secret phrase: typing "ryan" anywhere on the page opens it too.
+			const PHRASE = "ryan";
+			let typed = "";
+			document.addEventListener("keydown", (e) => {
+				if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+				typed = (typed + e.key.toLowerCase()).slice(-PHRASE.length);
+				if (typed !== PHRASE) return;
+				typed = "";
+				e.preventDefault(); // keep the last letter out of the search box
+				const box = document.querySelector('input[name="q"]');
+				if (document.activeElement === box && box.value.toLowerCase().endsWith(PHRASE.slice(0, -1))) {
+					box.value = box.value.slice(0, -(PHRASE.length - 1));
+				}
+				openCloak();
 			});
 		</script>
 	</body>
