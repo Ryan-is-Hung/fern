@@ -1,18 +1,14 @@
 <!doctype html>
-<html>
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
-		/>
-		<title>Scramjet</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Fern</title>
+		<link rel="icon" href="fern.svg" type="image/svg+xml" />
 
-		<link rel="shortcut icon" content="favicon.webp" />
-	
 		<script src="/scram/scramjet.all.js"></script>
 		<script src="/baremux/index.js"></script>
-		
+
 		<link rel="stylesheet" href="index.css" />
 		<script src="register-sw.js" defer></script>
 		<script src="search.js" defer></script>
@@ -20,47 +16,86 @@
 	</head>
 
 	<body>
-		<div title="Scramjet Logo" class="flex-center logo-wrapper header-center">
-			<img class="logo" src="sj.png" alt="Scramjet" />
-			<h1>Scramjet | MW</h1>
-		</div>
-		<div class="flex-center desc left-margin">
-			<p>
-				Scramjet is an experimental interception based web proxy designed to
-				evade internet censorship, bypass arbitrary web browser restrictions and
-				innovate web proxy technologies.
-			</p>
-		</div>
+		<!-- Home screen -->
+		<main id="home">
+			<div class="hero">
+				<img class="mark" src="fern.svg" alt="" />
+				<h1>Fern</h1>
+				<p class="tagline">Browse the web through your own server.</p>
 
-		<form id="sj-form" class="flex-center">
-			<input
-				id="sj-search-engine"
-				value="https://www.google.com/search?q=%s"
-				type="hidden"
-			/>
-			<input id="sj-address" type="text" placeholder="Search the web freely" />
-		</form>
-		<div class="desc left-margin">
-			<p id="sj-error"></p>
-			<pre id="sj-error-code"></pre>
+				<form id="sj-form" class="searchbox" autocomplete="off">
+					<input
+						id="sj-search-engine"
+						value="https://www.google.com/search?q=%s"
+						type="hidden"
+					/>
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="11" cy="11" r="7" />
+						<path d="M20 20l-3.5-3.5" />
+					</svg>
+					<input
+						id="sj-address"
+						type="text"
+						placeholder="Search or type a URL"
+						spellcheck="false"
+						autofocus
+					/>
+					<button type="submit" aria-label="Go">Go</button>
+				</form>
+
+				<div class="engines" role="radiogroup" aria-label="Search engine">
+					<button type="button" data-engine="https://www.google.com/search?q=%s" class="on">Google</button>
+					<button type="button" data-engine="https://duckduckgo.com/?q=%s">DuckDuckGo</button>
+					<button type="button" data-engine="https://www.bing.com/search?q=%s">Bing</button>
+				</div>
+
+				<div class="shortcuts">
+					<button type="button" data-go="https://www.wikipedia.org">
+						<span class="dot" style="--c: #636466">W</span>Wikipedia
+					</button>
+					<button type="button" data-go="https://www.youtube.com">
+						<span class="dot" style="--c: #e62117">Y</span>YouTube
+					</button>
+					<button type="button" data-go="https://www.reddit.com">
+						<span class="dot" style="--c: #ff4500">R</span>Reddit
+					</button>
+					<button type="button" data-go="https://github.com">
+						<span class="dot" style="--c: #24292f">G</span>GitHub
+					</button>
+					<button type="button" data-go="https://news.ycombinator.com">
+						<span class="dot" style="--c: #ff6600">H</span>Hacker News
+					</button>
+				</div>
+
+				<div class="errors">
+					<p id="sj-error"></p>
+					<pre id="sj-error-code"></pre>
+				</div>
+			</div>
+
+			<footer>
+				<span>Powered by <a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a></span>
+				<a href="credits.html">Credits &amp; licenses</a>
+			</footer>
+		</main>
+
+		<!-- Browser toolbar (shown while browsing) -->
+		<div id="toolbar" hidden>
+			<button type="button" id="btn-home" title="Home" aria-label="Home">
+				<img src="fern.svg" alt="" />
+			</button>
+			<button type="button" id="btn-back" title="Back" aria-label="Back">
+				<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+			</button>
+			<button type="button" id="btn-forward" title="Forward" aria-label="Forward">
+				<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+			</button>
+			<button type="button" id="btn-reload" title="Reload" aria-label="Reload">
+				<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
+			</button>
+			<form id="bar-form" autocomplete="off">
+				<input id="bar-address" type="text" spellcheck="false" aria-label="Address" />
+			</form>
 		</div>
-		<footer>
-			<div>
-				<a
-					title="The Mercury Workshop GitHub organization"
-					href="https://github.com/MercuryWorkshop"
-					>Mercury Workshop</a
-				>
-				<a
-					title="The example demo app for Scramjet"
-					href="https://github.com/MercuryWorkshop/Scramjet-Demo"
-					>GitHub</a
-				>
-				<a title="License information" href="credits.html">Credits</a>
-			</div>
-			<div>
-				<span>Scramjet &copy; MW 2025</span>
-			</div>
-		</footer>
 	</body>
 </html>
