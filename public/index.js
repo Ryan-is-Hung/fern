@@ -6,7 +6,7 @@ const searchEngine = document.getElementById("sj-search-engine");
 const error = document.getElementById("sj-error");
 const errorCode = document.getElementById("sj-error-code");
 
-const toolbar = document.getElementById("toolbar");
+const tabsEl = document.getElementById("tabs");
 const barForm = document.getElementById("bar-form");
 const barAddress = document.getElementById("bar-address");
 
@@ -24,43 +24,135 @@ scramjet.init();
 
 const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
 
-let frame = null; // one ScramjetFrame, reused for every navigation
-
+let ready = false;
 async function ensureReady() {
+	if (ready) return;
 	await registerSW();
-
 	const wispUrl =
-		(location.protocol === "https:" ? "wss" : "ws") +
-		"://" +
-		location.host +
-		"/wisp/";
+		(location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/";
 	if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
-		await connection.setTransport("/libcurl/index.mjs", [
-			{ websocket: wispUrl },
-		]);
+		await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
 	}
+	ready = true;
+}
 
-	if (!frame) {
-		frame = scramjet.createFrame();
-		frame.frame.id = "sj-frame";
-		document.body.appendChild(frame.frame);
-		frame.addEventListener("urlchange", (e) => {
-			barAddress.value = e.url;
-			try {
-				document.title = new URL(e.url).hostname + " · Ryan";
-			} catch {
-				document.title = "Ryan";
-			}
-		});
+// ---------- tabs ----------
+// Each tab: { id, frame (ScramjetFrame or null), url, title }
+const tabs = [];
+let active = null;
+let nextId = 1;
+
+function hostOf(url) {
+	try {
+		return new URL(url).hostname.replace(/^www\./, "");
+	} catch {
+		return url;
 	}
 }
 
-async function open(input) {
-	const text = (input || "").trim();
-	if (!text) return;
+function renderTabs() {
+	tabsEl.textContent = "";
+	for (const t of tabs) {
+		const el = document.createElement("div");
+		el.className = "tab" + (t === active ? " active" : "");
+		el.setAttribute("role", "tab");
+		el.setAttribute("aria-selected", t === active ? "true" : "false");
+		el.title = t.url || "New tab";
 
+		const label = document.createElement("span");
+		label.className = "t";
+		label.textContent = t.title || "New tab";
+
+		const x = document.createElement("button");
+		x.type = "button";
+		x.className = "x";
+		x.textContent = "×";
+		x.setAttribute("aria-label", "Close tab");
+		x.addEventListener("click", (e) => {
+			e.stopPropagation();
+			closeTab(t);
+		});
+
+		el.append(label, x);
+		el.addEventListener("click", () => activate(t));
+		el.addEventListener("auxclick", (e) => {
+			if (e.button === 1) closeTab(t); // middle-click closes
+		});
+		tabsEl.appendChild(el);
+	}
+	const a = tabsEl.querySelector(".tab.active");
+	if (a) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function updateTitle() {
+	document.title = active && active.url ? (active.title || hostOf(active.url)) + " · Ryan" : "Ryan";
+}
+
+function activate(t) {
+	active = t;
+	for (const x of tabs) {
+		if (x.frame) x.frame.frame.hidden = x !== t || !x.url;
+	}
+	const browsing = !!(t.frame && t.url);
+	document.body.classList.toggle("browsing", browsing);
+	barAddress.value = t.url || "";
 	error.textContent = "";
 	errorCode.textContent = "";
+	updateTitle();
+	renderTabs();
+	if (!browsing) address.focus();
+}
+
+function newTab(input) {
+	const t = { id: nextId++, frame: null, url: "", title: "New tab" };
+	tabs.push(t);
+	activate(t);
+	if (input) navigate(t, input);
+	return t;
+}
+
+function closeTab(t) {
+	const i = tabs.indexOf(t);
+	if (i < 0) return;
+	if (t.frame) t.frame.frame.remove();
+	tabs.splice(i, 1);
+	if (!tabs.length) {
+		newTab();
+		return;
+	}
+	if (active === t) activate(tabs[Math.min(i, tabs.length - 1)]);
+	else renderTabs();
+}
+
+function attachFrame(t) {
+	t.frame = scramjet.createFrame();
+	const el = t.frame.frame;
+	el.className = "sj-frame";
+	el.hidden = true;
+	document.body.appendChild(el);
+
+	t.frame.addEventListener("urlchange", (e) => {
+		t.url = e.url;
+		t.title = hostOf(e.url);
+		if (t === active) {
+			barAddress.value = e.url;
+			updateTitle();
+		}
+		renderTabs();
+	});
+	el.addEventListener("load", () => {
+		try {
+			const dt = el.contentDocument && el.contentDocument.title;
+			if (dt) t.title = dt;
+		} catch {}
+		if (t === active) updateTitle();
+		renderTabs();
+	});
+}
+
+async function navigate(t, input) {
+	const text = (input || "").trim();
+	if (!text) return;
 
 	try {
 		await ensureReady();
@@ -75,48 +167,48 @@ async function open(input) {
 	}
 
 	const url = search(text, searchEngine.value);
-	frame.frame.hidden = false;
-	toolbar.hidden = false;
-	document.body.classList.add("browsing");
-	barAddress.value = url;
-	frame.go(url);
+	if (!t.frame) attachFrame(t);
+	t.url = url;
+	t.title = hostOf(url);
+	t.frame.go(url);
+	activate(t);
 }
 
 function goHome() {
-	document.body.classList.remove("browsing");
-	toolbar.hidden = true;
-	if (frame) {
-		frame.frame.hidden = true;
-		frame.frame.src = "about:blank";
-	}
-	document.title = "Ryan";
+	if (!active) return;
+	if (active.frame) active.frame.frame.src = "about:blank";
+	active.url = "";
+	active.title = "New tab";
 	address.value = "";
-	address.focus();
+	activate(active);
 }
+
+// ---------- wiring ----------
 
 // Home search box
 form.addEventListener("submit", (event) => {
 	event.preventDefault();
-	open(address.value);
+	navigate(active, address.value);
 });
 
 // Toolbar address bar
 barForm.addEventListener("submit", (event) => {
 	event.preventDefault();
-	open(barAddress.value);
+	navigate(active, barAddress.value);
 	barAddress.blur();
 });
 barAddress.addEventListener("focus", () => barAddress.select());
 
 // Toolbar buttons
 document.getElementById("btn-home").addEventListener("click", goHome);
-document.getElementById("btn-back").addEventListener("click", () => frame?.back());
-document.getElementById("btn-forward").addEventListener("click", () => frame?.forward());
-document.getElementById("btn-reload").addEventListener("click", () => frame?.reload());
+document.getElementById("btn-back").addEventListener("click", () => active?.frame?.back());
+document.getElementById("btn-forward").addEventListener("click", () => active?.frame?.forward());
+document.getElementById("btn-reload").addEventListener("click", () => active?.frame?.reload());
+document.getElementById("tab-new").addEventListener("click", () => newTab());
 
 // Shortcut tiles
 document.querySelectorAll("[data-go]").forEach((btn) =>
-	btn.addEventListener("click", () => open(btn.dataset.go))
+	btn.addEventListener("click", () => navigate(active, btn.dataset.go))
 );
 
 // Search engine picker (remembered per browser)
@@ -133,3 +225,6 @@ try {
 	const saved = localStorage.getItem("fern-engine");
 	if (saved && [...engineButtons].some((b) => b.dataset.engine === saved)) setEngine(saved);
 } catch {}
+
+// Start with one empty tab
+newTab();
