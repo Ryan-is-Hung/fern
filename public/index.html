@@ -3,100 +3,111 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Ryan</title>
-		<link rel="icon" href="fern.svg" type="image/svg+xml" />
-
-		<script src="cloak.js"></script>
-		<script src="/scram/scramjet.all.js"></script>
-		<script src="/baremux/index.js"></script>
-
-		<link rel="stylesheet" href="index.css" />
-		<script src="register-sw.js" defer></script>
-		<script src="search.js" defer></script>
-		<script src="index.js" defer></script>
+		<title>Search</title>
+		<link rel="icon" href="data:," />
+		<style>
+			* { box-sizing: border-box; }
+			html, body { height: 100%; margin: 0; }
+			body {
+				font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: #fff;
+				color: #222;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+			form {
+				display: flex;
+				gap: 8px;
+				width: min(560px, 90vw);
+				margin-top: -12vh;
+			}
+			input {
+				flex: 1;
+				min-width: 0;
+				height: 46px;
+				padding: 0 18px;
+				border: 1px solid #d6d6d6;
+				border-radius: 999px;
+				font: inherit;
+				font-size: 16px;
+				outline: none;
+			}
+			input:focus { border-color: #9a9a9a; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); }
+			form button {
+				height: 46px;
+				padding: 0 20px;
+				border: 1px solid #e3e3e3;
+				border-radius: 999px;
+				background: #f6f6f6;
+				color: #333;
+				font: inherit;
+				font-size: 14px;
+				cursor: pointer;
+			}
+			form button:hover { border-color: #cfcfcf; background: #f0f0f0; }
+			#open {
+				position: fixed;
+				right: 14px;
+				bottom: 14px;
+				width: 34px;
+				height: 34px;
+				border: 1px solid #e6e6e6;
+				border-radius: 50%;
+				background: #fafafa;
+				color: #999;
+				cursor: pointer;
+				display: grid;
+				place-items: center;
+			}
+			#open:hover { color: #555; border-color: #ccc; }
+			#open svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+			#msg {
+				position: fixed;
+				right: 14px;
+				bottom: 56px;
+				max-width: 240px;
+				font-size: 12px;
+				color: #888;
+				text-align: right;
+				display: none;
+			}
+		</style>
 	</head>
-
 	<body>
-		<!-- Home screen -->
-		<main id="home">
-			<div class="hero">
-				<img class="mark" src="fern.svg" alt="" />
-				<h1>Ryan</h1>
-				<p class="tagline">Browse the web through your own server.</p>
+		<form action="https://duckduckgo.com/" method="get" autocomplete="off">
+			<input name="q" type="text" placeholder="Search" aria-label="Search" autofocus />
+			<button type="submit">Search</button>
+		</form>
 
-				<form id="sj-form" class="searchbox" autocomplete="off">
-					<input
-						id="sj-search-engine"
-						value="https://www.google.com/search?q=%s"
-						type="hidden"
-					/>
-					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-						<circle cx="11" cy="11" r="7" />
-						<path d="M20 20l-3.5-3.5" />
-					</svg>
-					<input
-						id="sj-address"
-						type="text"
-						placeholder="Search or type a URL"
-						spellcheck="false"
-						autofocus
-					/>
-					<button type="submit" aria-label="Go">Go</button>
-				</form>
+		<p id="msg">Pop-ups are blocked. Allow pop-ups for this site, then try again.</p>
+		<button id="open" type="button" title="Open" aria-label="Open">
+			<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg>
+		</button>
 
-				<div class="engines" role="radiogroup" aria-label="Search engine">
-					<button type="button" data-engine="https://www.google.com/search?q=%s" class="on">Google</button>
-					<button type="button" data-engine="https://duckduckgo.com/?q=%s">DuckDuckGo</button>
-					<button type="button" data-engine="https://www.bing.com/search?q=%s">Bing</button>
-				</div>
-
-				<div class="shortcuts">
-					<button type="button" data-go="https://www.wikipedia.org">
-						<span class="dot" style="--c: #636466">W</span>Wikipedia
-					</button>
-					<button type="button" data-go="https://www.youtube.com">
-						<span class="dot" style="--c: #e62117">Y</span>YouTube
-					</button>
-					<button type="button" data-go="https://www.reddit.com">
-						<span class="dot" style="--c: #ff4500">R</span>Reddit
-					</button>
-					<button type="button" data-go="https://github.com">
-						<span class="dot" style="--c: #24292f">G</span>GitHub
-					</button>
-					<button type="button" data-go="https://news.ycombinator.com">
-						<span class="dot" style="--c: #ff6600">H</span>Hacker News
-					</button>
-				</div>
-
-				<div class="errors">
-					<p id="sj-error"></p>
-					<pre id="sj-error-code"></pre>
-				</div>
-			</div>
-
-			<footer>
-				<span>Powered by <a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a></span>
-				<a href="credits.html">Credits &amp; licenses</a>
-			</footer>
-		</main>
-
-		<!-- Browser toolbar (shown while browsing) -->
-		<div id="toolbar" hidden>
-			<button type="button" id="btn-home" title="Home" aria-label="Home">
-				<img src="fern.svg" alt="" />
-			</button>
-			<button type="button" id="btn-back" title="Back" aria-label="Back">
-				<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
-			</button>
-			<button type="button" id="btn-forward" title="Forward" aria-label="Forward">
-				<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
-			</button>
-			<button type="button" id="btn-reload" title="Reload" aria-label="Reload">
-				<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
-			</button>
-			<form id="bar-form" autocomplete="off">
-				<input id="bar-address" type="text" spellcheck="false" aria-label="Address" />
-			</form>
-		</div>
+		<script>
+			"use strict";
+			// Opens the proxy (/app.html) inside a real about:blank tab.
+			const nativeOpen = window.open.bind(window);
+			document.getElementById("open").addEventListener("click", () => {
+				let w = null;
+				try {
+					w = nativeOpen("about:blank", "_blank");
+				} catch {}
+				if (!w || w.closed) {
+					document.getElementById("msg").style.display = "block";
+					return;
+				}
+				const d = w.document;
+				d.title = "about:blank";
+				d.body.style.cssText = "margin:0;padding:0;overflow:hidden;background:#0d1510";
+				const f = d.createElement("iframe");
+				f.src = new URL("/app.html", location.href).href;
+				f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0";
+				f.setAttribute("allow", "fullscreen; autoplay; clipboard-read; clipboard-write");
+				f.setAttribute("allowfullscreen", "");
+				d.body.appendChild(f);
+			});
+		</script>
 	</body>
 </html>
