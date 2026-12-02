@@ -1,0 +1,271 @@
+"use strict";
+
+const form = document.getElementById("sj-form");
+const address = document.getElementById("sj-address");
+const searchEngine = document.getElementById("sj-search-engine");
+const error = document.getElementById("sj-error");
+const errorCode = document.getElementById("sj-error-code");
+
+const tabsEl = document.getElementById("tabs");
+const barForm = document.getElementById("bar-form");
+const barAddress = document.getElementById("bar-address");
+
+const { ScramjetController } = $scramjetLoadController();
+
+const scramjet = new ScramjetController({
+	files: {
+		wasm: "/scram/scramjet.wasm.wasm",
+		all: "/scram/scramjet.all.js",
+		sync: "/scram/scramjet.sync.js",
+	},
+});
+
+scramjet.init();
+
+const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+
+let ready = false;
+async function ensureReady() {
+	if (ready) return;
+	await registerSW();
+	const wispUrl =
+		(location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/";
+	// Network engine: "epoxy" (default) or "libcurl".
+	// To switch back, run localStorage.setItem("fern-transport", "libcurl") and reload.
+	let engine = "epoxy";
+	try {
+		engine = localStorage.getItem("fern-transport") || "epoxy";
+	} catch {}
+	const path = engine === "libcurl" ? "/libcurl/index.mjs" : "/epoxy/index.mjs";
+	const opts = engine === "libcurl" ? [{ websocket: wispUrl }] : [{ wisp: wispUrl }];
+	if ((await connection.getTransport()) !== path) {
+		await connection.setTransport(path, opts);
+	}
+	await warmUp();
+	ready = true;
+}
+
+// The network engine loads in the background. Wait until it answers
+// with anything other than "wasm not loaded yet" before opening the first page.
+const NOT_READY = /wasm not loaded|not loaded yet|not initiali[sz]ed|before init/i;
+async function warmUp() {
+	if (!BareMux.BareClient) return;
+	const client = new BareMux.BareClient();
+	for (let i = 0; i < 40; i++) {
+		try {
+			await client.fetch("https://www.wikipedia.org/", { method: "HEAD" });
+			return;
+		} catch (e) {
+			if (!NOT_READY.test(String(e && e.message))) return; // engine is up
+		}
+		await new Promise((r) => setTimeout(r, 300));
+	}
+}
+
+// ---------- tabs ----------
+// Each tab: { id, frame (ScramjetFrame or null), url, title }
+const tabs = [];
+let active = null;
+let nextId = 1;
+
+function hostOf(url) {
+	try {
+		return new URL(url).hostname.replace(/^www\./, "");
+	} catch {
+		return url;
+	}
+}
+
+function renderTabs() {
+	tabsEl.textContent = "";
+	for (const t of tabs) {
+		const el = document.createElement("div");
+		el.className = "tab" + (t === active ? " active" : "");
+		el.setAttribute("role", "tab");
+		el.setAttribute("aria-selected", t === active ? "true" : "false");
+		el.title = t.url || "New tab";
+
+		const label = document.createElement("span");
+		label.className = "t";
+		label.textContent = t.title || "New tab";
+
+		const x = document.createElement("button");
+		x.type = "button";
+		x.className = "x";
+		x.textContent = "×";
+		x.setAttribute("aria-label", "Close tab");
+		x.addEventListener("click", (e) => {
+			e.stopPropagation();
+			closeTab(t);
+		});
+
+		el.append(label, x);
+		el.addEventListener("click", () => activate(t));
+		el.addEventListener("auxclick", (e) => {
+			if (e.button === 1) closeTab(t); // middle-click closes
+		});
+		tabsEl.appendChild(el);
+	}
+	const a = tabsEl.querySelector(".tab.active");
+	if (a) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function updateTitle() {
+	document.title = active && active.url ? (active.title || hostOf(active.url)) + " · Ryan" : "Ryan";
+}
+
+function activate(t) {
+	active = t;
+	for (const x of tabs) {
+		if (x.frame) x.frame.frame.hidden = x !== t || !x.url;
+	}
+	const browsing = !!(t.frame && t.url);
+	document.body.classList.toggle("browsing", browsing);
+	barAddress.value = t.url || "";
+	error.textContent = "";
+	errorCode.textContent = "";
+	updateTitle();
+	renderTabs();
+	if (!browsing) address.focus();
+}
+
+function newTab(input) {
+	const t = { id: nextId++, frame: null, url: "", title: "New tab" };
+	tabs.push(t);
+	activate(t);
+	if (input) navigate(t, input);
+	return t;
+}
+
+function closeTab(t) {
+	const i = tabs.indexOf(t);
+	if (i < 0) return;
+	if (t.frame) t.frame.frame.remove();
+	tabs.splice(i, 1);
+	if (!tabs.length) {
+		newTab();
+		return;
+	}
+	if (active === t) activate(tabs[Math.min(i, tabs.length - 1)]);
+	else renderTabs();
+}
+
+function attachFrame(t) {
+	t.frame = scramjet.createFrame();
+	const el = t.frame.frame;
+	el.className = "sj-frame";
+	el.hidden = true;
+	document.body.appendChild(el);
+
+	t.frame.addEventListener("urlchange", (e) => {
+		t.url = e.url;
+		t.title = hostOf(e.url);
+		if (t === active) {
+			barAddress.value = e.url;
+			updateTitle();
+		}
+		renderTabs();
+	});
+	el.addEventListener("load", () => {
+		let doc = null;
+		try {
+			doc = el.contentDocument;
+		} catch {}
+		// First page can race the network engine starting up ("wasm not loaded yet").
+		// If that happens, reload the tab once automatically.
+		const body = (doc && doc.body && doc.body.innerText) || "";
+		if (NOT_READY.test(body)) {
+			t.retries = (t.retries || 0) + 1;
+			if (t.retries <= 5) setTimeout(() => t.frame.reload(), 1500);
+			return;
+		}
+		t.retries = 0;
+		const dt = doc && doc.title;
+		if (dt && dt !== "Scramjet") t.title = dt;
+		if (t === active) updateTitle();
+		renderTabs();
+	});
+}
+
+async function navigate(t, input) {
+	const text = (input || "").trim();
+	if (!text) return;
+
+	if (!ready) {
+		t.title = "Starting…";
+		renderTabs();
+	}
+	try {
+		await ensureReady();
+	} catch (err) {
+		error.textContent = "Couldn't start the proxy.";
+		errorCode.textContent =
+			err.toString() +
+			(location.protocol !== "https:" && location.hostname !== "localhost"
+				? "\nThis site needs HTTPS (or localhost) to work."
+				: "");
+		throw err;
+	}
+
+	const url = search(text, searchEngine.value);
+	if (!t.frame) attachFrame(t);
+	t.url = url;
+	t.title = hostOf(url);
+	t.frame.go(url);
+	activate(t);
+}
+
+function goHome() {
+	if (!active) return;
+	if (active.frame) active.frame.frame.src = "about:blank";
+	active.url = "";
+	active.title = "New tab";
+	address.value = "";
+	activate(active);
+}
+
+// ---------- wiring ----------
+
+// Home search box
+form.addEventListener("submit", (event) => {
+	event.preventDefault();
+	navigate(active, address.value);
+});
+
+// Toolbar address bar
+barForm.addEventListener("submit", (event) => {
+	event.preventDefault();
+	navigate(active, barAddress.value);
+	barAddress.blur();
+});
+barAddress.addEventListener("focus", () => barAddress.select());
+
+// Toolbar buttons
+document.getElementById("btn-home").addEventListener("click", goHome);
+document.getElementById("btn-back").addEventListener("click", () => active?.frame?.back());
+document.getElementById("btn-forward").addEventListener("click", () => active?.frame?.forward());
+document.getElementById("btn-reload").addEventListener("click", () => active?.frame?.reload());
+document.getElementById("tab-new").addEventListener("click", () => newTab());
+
+// Shortcut tiles
+document.querySelectorAll("[data-go]").forEach((btn) =>
+	btn.addEventListener("click", () => navigate(active, btn.dataset.go))
+);
+
+// Search engine picker (remembered per browser)
+const engineButtons = document.querySelectorAll("[data-engine]");
+function setEngine(value) {
+	searchEngine.value = value;
+	engineButtons.forEach((b) => b.classList.toggle("on", b.dataset.engine === value));
+	try {
+		localStorage.setItem("fern-engine", value);
+	} catch {}
+}
+engineButtons.forEach((b) => b.addEventListener("click", () => setEngine(b.dataset.engine)));
+try {
+	const saved = localStorage.getItem("fern-engine");
+	if (saved && [...engineButtons].some((b) => b.dataset.engine === saved)) setEngine(saved);
+} catch {}
+
+// Start with one empty tab
+newTab();
