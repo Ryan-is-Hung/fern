@@ -63,6 +63,9 @@
 					<button type="button" data-go="https://github.com">
 						<span class="dot" style="--c: #24292f">G</span>GitHub
 					</button>
+					<button type="button" data-go="https://discord.com/app">
+						<span class="dot" style="--c: #5865f2">D</span>Discord
+					</button>
 					<button type="button" data-go="https://news.ycombinator.com">
 						<span class="dot" style="--c: #ff6600">H</span>Hacker News
 					</button>
@@ -80,23 +83,27 @@
 			</footer>
 		</main>
 
-		<!-- Browser toolbar (shown while browsing) -->
-		<div id="toolbar" hidden>
-			<button type="button" id="btn-home" title="Home" aria-label="Home">
-				<img src="fern.svg" alt="" />
-			</button>
-			<button type="button" id="btn-back" title="Back" aria-label="Back">
-				<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
-			</button>
-			<button type="button" id="btn-forward" title="Forward" aria-label="Forward">
-				<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
-			</button>
-			<button type="button" id="btn-reload" title="Reload" aria-label="Reload">
-				<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
-			</button>
-			<form id="bar-form" autocomplete="off">
-				<input id="bar-address" type="text" spellcheck="false" aria-label="Address" />
-			</form>
+		<!-- Tabs + toolbar -->
+		<div id="bars">
+			<div id="tabstrip">
+				<div id="tabs" role="tablist"></div>
+				<button type="button" id="tab-new" title="New tab" aria-label="New tab">+</button>
+			</div>
+			<div id="toolbar">
+				<button type="button" id="btn-home" class="brand" title="Home" aria-label="Home">Ryan</button>
+				<button type="button" id="btn-back" title="Back" aria-label="Back">
+					<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+				</button>
+				<button type="button" id="btn-forward" title="Forward" aria-label="Forward">
+					<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+				</button>
+				<button type="button" id="btn-reload" title="Reload" aria-label="Reload">
+					<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
+				</button>
+				<form id="bar-form" autocomplete="off">
+					<input id="bar-address" type="text" spellcheck="false" aria-label="Address" placeholder="Search or type a URL" />
+				</form>
+			</div>
 		</div>
 	</body>
 </html>
