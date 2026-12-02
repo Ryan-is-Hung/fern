@@ -47,9 +47,9 @@ async function ensureReady() {
 		frame.addEventListener("urlchange", (e) => {
 			barAddress.value = e.url;
 			try {
-				document.title = new URL(e.url).hostname + " · Fern";
+				document.title = new URL(e.url).hostname + " · Ryan";
 			} catch {
-				document.title = "Fern";
+				document.title = "Ryan";
 			}
 		});
 	}
@@ -89,7 +89,7 @@ function goHome() {
 		frame.frame.hidden = true;
 		frame.frame.src = "about:blank";
 	}
-	document.title = "Fern";
+	document.title = "Ryan";
 	address.value = "";
 	address.focus();
 }
