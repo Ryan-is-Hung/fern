@@ -3,65 +3,116 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Search</title>
+		<title>Chemical Equilibrium Notes</title>
 		<link rel="icon" href="data:," />
 		<style>
 			* { box-sizing: border-box; }
-			html, body { height: 100%; margin: 0; }
+			html { scroll-behavior: smooth; }
 			body {
-				font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				margin: 0;
+				font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 				background: #fff;
-				color: #222;
+				color: #1f2937;
+				line-height: 1.6;
+			}
+			.wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+			header {
 				display: flex;
 				align-items: center;
-				justify-content: center;
+				gap: 20px;
+				padding: 22px 0;
+				border-bottom: 1px solid #e5e7eb;
+				flex-wrap: wrap;
 			}
-			form {
-				display: flex;
-				gap: 8px;
-				width: min(560px, 90vw);
-				margin-top: -12vh;
-			}
-			input {
-				flex: 1;
-				min-width: 0;
-				height: 46px;
-				padding: 0 18px;
-				border: 1px solid #d6d6d6;
-				border-radius: 999px;
+			.brand { font-weight: 700; font-size: 17px; color: #111827; margin-right: auto; }
+			nav { display: flex; gap: 18px; font-size: 14px; }
+			nav a { color: #4b5563; text-decoration: none; }
+			nav a:hover { color: #0f766e; }
+			form { display: flex; gap: 6px; }
+			form input {
+				width: 190px;
+				height: 34px;
+				padding: 0 12px;
+				border: 1px solid #d1d5db;
+				border-radius: 8px;
 				font: inherit;
-				font-size: 16px;
+				font-size: 13px;
 				outline: none;
 			}
-			input:focus { border-color: #9a9a9a; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); }
+			form input:focus { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
 			form button {
-				height: 46px;
-				padding: 0 20px;
-				border: 1px solid #e3e3e3;
-				border-radius: 999px;
-				background: #f6f6f6;
-				color: #333;
+				height: 34px;
+				padding: 0 12px;
+				border: 1px solid #d1d5db;
+				border-radius: 8px;
+				background: #f9fafb;
+				color: #374151;
 				font: inherit;
-				font-size: 14px;
+				font-size: 13px;
 				cursor: pointer;
 			}
-			form button:hover { border-color: #cfcfcf; background: #f0f0f0; }
+			form button:hover { background: #f3f4f6; }
+			.tags { display: flex; gap: 8px; margin: 34px 0 12px; }
+			.tag {
+				font-size: 12px;
+				font-weight: 600;
+				color: #0f766e;
+				background: #ecfdf5;
+				border: 1px solid #a7f3d0;
+				border-radius: 999px;
+				padding: 3px 11px;
+			}
+			h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; color: #111827; letter-spacing: -0.01em; }
+			.lede { color: #4b5563; margin: 0 0 30px; max-width: 680px; }
+			h2 { font-size: 21px; margin: 40px 0 14px; color: #111827; }
+			h3 { font-size: 16px; margin: 0 0 6px; color: #111827; }
+			.card { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+			table { width: 100%; border-collapse: collapse; font-size: 14px; }
+			caption {
+				text-align: left;
+				font-weight: 600;
+				font-size: 13px;
+				padding: 11px 14px;
+				background: #ecfdf5;
+				border-bottom: 1px solid #e5e7eb;
+			}
+			th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid #f0f1f3; }
+			th { font-size: 12px; color: #4b5563; background: #fafafa; font-weight: 600; }
+			tr:last-child td { border-bottom: 0; }
+			.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+			.grid article { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 18px; }
+			.grid p { margin: 0; font-size: 14px; color: #4b5563; }
+			.q { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; }
+			.q p { margin: 0 0 8px; }
+			details summary { cursor: pointer; color: #0f766e; font-size: 14px; font-weight: 600; }
+			details div { margin-top: 8px; font-size: 14px; color: #374151; }
+			ul.tips { padding-left: 20px; }
+			ul.tips li { margin-bottom: 8px; }
+			footer {
+				margin-top: 48px;
+				padding: 22px 0 40px;
+				border-top: 1px solid #e5e7eb;
+				font-size: 13px;
+				color: #6b7280;
+			}
+			.keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+			.keys span { background: #f3f4f6; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
 			#open {
 				position: fixed;
 				right: 14px;
 				bottom: 14px;
-				width: 34px;
-				height: 34px;
-				border: 1px solid #e6e6e6;
+				width: 30px;
+				height: 30px;
+				border: 1px solid #e5e7eb;
 				border-radius: 50%;
 				background: #fafafa;
-				color: #999;
+				color: #9ca3af;
 				cursor: pointer;
 				display: grid;
 				place-items: center;
 			}
-			#open:hover { color: #555; border-color: #ccc; }
-			#open svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+			#open:hover { color: #4b5563; }
+			#open svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 			#toast {
 				position: fixed;
 				left: 50%;
@@ -76,25 +127,130 @@
 				opacity: 0;
 				pointer-events: none;
 				transition: opacity 0.2s, transform 0.2s;
+				z-index: 10;
 			}
 			#toast.show { opacity: 1; transform: translate(-50%, 0); }
 			#msg {
 				position: fixed;
 				right: 14px;
-				bottom: 56px;
+				bottom: 52px;
 				max-width: 240px;
 				font-size: 12px;
 				color: #888;
 				text-align: right;
 				display: none;
 			}
+			@media (max-width: 640px) {
+				h1 { font-size: 27px; }
+				form input { width: 140px; }
+			}
 		</style>
 	</head>
 	<body>
-		<form autocomplete="off">
-			<input name="q" type="text" placeholder="Search" aria-label="Search" autofocus />
-			<button type="submit">Search</button>
-		</form>
+		<div class="wrap">
+			<header>
+				<div class="brand">Chemical Equilibrium Notes</div>
+				<nav aria-label="sections">
+					<a href="#reference">Reference</a>
+					<a href="#concepts">Concepts</a>
+					<a href="#practice">Practice</a>
+					<a href="#tips">Study Tips</a>
+				</nav>
+				<form autocomplete="off" role="search">
+					<input name="q" type="text" placeholder="Search notes" aria-label="Search" autofocus />
+					<button type="submit">Search</button>
+				</form>
+			</header>
+
+			<main>
+				<div class="tags"><span class="tag">Chemistry</span><span class="tag">AP &amp; Intro College</span></div>
+				<h1>Chemical Equilibrium: Study Notes</h1>
+				<p class="lede">
+					Review equilibrium constants, reaction quotients and Le Ch&acirc;telier's principle with short
+					explanations, then check yourself with worked practice problems.
+				</p>
+
+				<section id="reference">
+					<h2>Quick Reference</h2>
+					<div class="card">
+						<table>
+							<caption>Key Equilibrium Relationships</caption>
+							<thead>
+								<tr><th>Idea</th><th>Expression</th><th>What it tells you</th></tr>
+							</thead>
+							<tbody>
+								<tr><td>Equilibrium constant</td><td>K<sub>c</sub> = [C]<sup>c</sup>[D]<sup>d</sup> / [A]<sup>a</sup>[B]<sup>b</sup></td><td>Products vs. reactants at equilibrium</td></tr>
+								<tr><td>Reaction quotient</td><td>Q (same form, any moment)</td><td>Q &lt; K shifts right; Q &gt; K shifts left</td></tr>
+								<tr><td>Gas-phase link</td><td>K<sub>p</sub> = K<sub>c</sub>(RT)<sup>&Delta;n</sup></td><td>Converts between pressures and concentrations</td></tr>
+								<tr><td>Reverse reaction</td><td>K<sub>reverse</sub> = 1 / K</td><td>Flip the equation, invert K</td></tr>
+								<tr><td>Free energy</td><td>&Delta;G&deg; = &minus;RT ln K</td><td>K &gt; 1 means &Delta;G&deg; &lt; 0</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section id="concepts">
+					<h2>Core Concepts</h2>
+					<div class="grid">
+						<article>
+							<h3>Dynamic Balance</h3>
+							<p>At equilibrium the forward and reverse rates are equal, so concentrations stay constant even though both reactions keep running.</p>
+						</article>
+						<article>
+							<h3>Leave Out Solids and Liquids</h3>
+							<p>Pure solids and pure liquids have an activity of 1, so they do not appear in the K expression.</p>
+						</article>
+						<article>
+							<h3>Le Ch&acirc;telier's Principle</h3>
+							<p>A stressed system shifts to partly undo the change: add reactant and it shifts right; remove product and it shifts right too.</p>
+						</article>
+						<article>
+							<h3>Only Temperature Changes K</h3>
+							<p>Concentration, pressure and catalysts change the position or speed, but only temperature changes the value of K.</p>
+						</article>
+					</div>
+				</section>
+
+				<section id="practice">
+					<h2>Self-Check Practice</h2>
+					<div class="q">
+						<p>1. For N<sub>2</sub>(g) + 3H<sub>2</sub>(g) &#8652; 2NH<sub>3</sub>(g), Q = 0.020 and K = 0.50. Which way does the reaction shift?</p>
+						<details>
+							<summary>Show worked answer</summary>
+							<div>Q &lt; K, so there are too few products. The reaction shifts right, making more NH<sub>3</sub> until Q = K.</div>
+						</details>
+					</div>
+					<div class="q">
+						<p>2. The volume of the container in problem 1 is cut in half. Which way does it shift?</p>
+						<details>
+							<summary>Show worked answer</summary>
+							<div>Less volume raises the pressure, so the system shifts toward fewer gas moles: 4 on the left, 2 on the right. It shifts right.</div>
+						</details>
+					</div>
+					<div class="q">
+						<p>3. K = 4.0 for A &#8652; B. What is K for B &#8652; A?</p>
+						<details>
+							<summary>Show worked answer</summary>
+							<div>Reversing the reaction inverts K: 1 / 4.0 = 0.25.</div>
+						</details>
+					</div>
+				</section>
+
+				<section id="tips">
+					<h2>Study Tips</h2>
+					<ul class="tips">
+						<li>Set up an ICE table (Initial, Change, Equilibrium) for every equilibrium calculation, even the easy ones.</li>
+						<li>Compare Q to K before doing any math; it tells you which direction the change goes.</li>
+						<li>If K is very small, you can often assume x is tiny compared with the starting concentration, then check that it is under 5%.</li>
+					</ul>
+				</section>
+			</main>
+
+			<footer>
+				Chemical Equilibrium Notes &mdash; a free study reference for students and classrooms.
+				<div class="keys"><span>equilibrium</span><span>Le Ch&acirc;telier</span><span>ICE tables</span><span>reaction quotient</span><span>Kc and Kp</span></div>
+			</footer>
+		</div>
 
 		<div id="toast" role="status" aria-live="polite"></div>
 		<p id="msg">Pop-ups are blocked. Allow pop-ups for this site, then try again.</p>
