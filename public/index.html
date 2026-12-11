@@ -91,7 +91,7 @@
 		</style>
 	</head>
 	<body>
-		<form action="https://duckduckgo.com/" method="get" autocomplete="off">
+		<form autocomplete="off">
 			<input name="q" type="text" placeholder="Search" aria-label="Search" autofocus />
 			<button type="submit">Search</button>
 		</form>
@@ -177,6 +177,9 @@
 
 			// Bottom-right button
 			document.getElementById("open").addEventListener("click", () => toast(MOVED));
+
+			// The search box doesn't go anywhere: Enter and the Search button do nothing.
+			document.querySelector("form").addEventListener("submit", (e) => e.preventDefault());
 
 			// Secret words: typing one anywhere on the page opens its page in about:blank.
 			// "" means the word does nothing yet.
