@@ -122,6 +122,20 @@
 				<button type="submit">Set</button>
 			</form>
 			<p class="set-note">Saved only on this device. Leave the box empty and click Set to go back to the default name.</p>
+
+			<hr class="set-sep" />
+			<div class="set-label">Move a login to another computer</div>
+			<textarea id="set-code" class="set-code" placeholder="Your login code appears here &mdash; or paste one in from another computer" spellcheck="false"></textarea>
+			<div class="set-bar set-bar-split">
+				<button type="button" id="set-copy">Copy code</button>
+				<button type="button" id="set-import" class="accent">Import code</button>
+			</div>
+			<div class="set-bar set-bar-split">
+				<button type="button" id="set-save">Save as file</button>
+				<button type="button" id="set-load">Load a file</button>
+			</div>
+			<input id="set-file" type="file" accept=".txt,text/plain" hidden />
+			<p class="set-note" id="set-code-note">On the signed-in computer, click Copy code (or Save as file). On the other one, paste the code and click Import (or Load a file). The page reloads signed in. Anyone with this code can use your login, so keep it to yourself.</p>
 		</div>
 
 		<!-- Shown in the top-right corner while the bar is hidden. Hover to peek, click to bring the bar back. -->
