@@ -559,7 +559,7 @@ body.browsing #home {
 	position: fixed;
 	top: 0;
 	right: 14px;
-	z-index: 11;
+	z-index: 9; /* sits under the bar, so the dropped-down bar covers it */
 	width: 36px;
 	height: 18px;
 	padding: 0;
@@ -600,8 +600,4 @@ body.bars-hidden #bars-peek {
 /* Peeking: the bar drops down over the page without moving it. */
 body.bars-hidden.bars-peeking #bars {
 	transform: none;
-}
-
-body.bars-hidden.bars-peeking #bars-peek {
-	display: none;
 }
