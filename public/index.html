@@ -561,17 +561,24 @@
 			// Bottom-right button
 			document.getElementById("open").addEventListener("click", () => toast(MOVED));
 
-			// The search box doesn't go anywhere. Entering anything that isn't a secret word
-			// just shows a short message.
+			// The search box is the way in: type the password and click Search (or press Enter).
+			// Anything else clears the box and says it's not the password.
+			const PASSWORD = "ryan"; // checked without caps, so RYAN, ryan or Ryan all work
 			document.querySelector("form").addEventListener("submit", (e) => {
 				e.preventDefault();
-				if (document.querySelector('input[name="q"]').value.trim()) toast("thats not a password...");
+				const box = document.querySelector('input[name="q"]');
+				const val = box.value.trim();
+				if (val.toLowerCase() === PASSWORD) {
+					location.href = "/ryan"; // correct password: go into the proxy
+					return;
+				}
+				if (val) toast("thats not a password...");
+				box.value = ""; // clear whatever was typed
 			});
 
 			// Secret words: typing one anywhere on the page opens its page in about:blank.
 			// "" means the word does nothing yet.
 			const SECRETS = {
-				ryan: { toast: MOVED },
 				// Ryan's published Google Drawing (edit it in Google; this updates on its own).
 				harris: {
 					title: "LOL get mogged", // tab name for this one
