@@ -561,23 +561,8 @@
 			// Bottom-right button
 			document.getElementById("open").addEventListener("click", () => toast(MOVED));
 
-			// The search box is the way in: type the password and click Search (or press Enter).
-			// Anything else clears the box and says it's not the password.
-			const PASSWORD = "ryan"; // checked without caps, so RYAN, ryan or Ryan all work
-			document.querySelector("form").addEventListener("submit", (e) => {
-				e.preventDefault();
-				const box = document.querySelector('input[name="q"]');
-				const val = box.value.trim();
-				if (val.toLowerCase() === PASSWORD) {
-					location.href = "/ryan"; // correct password: go into the proxy
-					return;
-				}
-				if (val) toast("thats not a password...");
-				box.value = ""; // clear whatever was typed
-			});
-
-			// Secret words: typing one anywhere on the page opens its page in about:blank.
-			// "" means the word does nothing yet.
+			// Secret words: type one in the search box and click Search (or press Enter)
+			// to open its page in about:blank.
 			const SECRETS = {
 				// Ryan's published Google Drawing (edit it in Google; this updates on its own).
 				harris: {
@@ -586,21 +571,26 @@
 					img: "https://docs.google.com/drawings/d/e/2PACX-1vT_McxKJ4BUAZ7UNFwe21umFexOMVYHLWmf_3Bx-P7N-Y3a4hs_FeBeWRiVsY75_GU0qEUjZRTkk0uC/pub?w=1920&h=1440",
 				},
 			};
-			const LONGEST = Math.max(...Object.keys(SECRETS).map((w) => w.length));
-			let typed = "";
-			document.addEventListener("keydown", (e) => {
-				if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
-				typed = (typed + e.key.toLowerCase()).slice(-LONGEST);
-				const word = Object.keys(SECRETS).find((w) => typed.endsWith(w));
-				if (!word || !SECRETS[word]) return;
-				typed = "";
-				e.preventDefault(); // keep the last letter out of the search box
+
+			// The search box is the way in: type the password and click Search (or press Enter).
+			// Anything else clears the box and says it's not the password.
+			const PASSWORD = "RYAN"; // exact caps only: ryan or Ryan won't work
+			document.querySelector("form").addEventListener("submit", (e) => {
+				e.preventDefault();
 				const box = document.querySelector('input[name="q"]');
-				if (document.activeElement === box && box.value.toLowerCase().endsWith(word.slice(0, -1))) {
-					box.value = box.value.slice(0, -(word.length - 1));
+				const val = box.value.trim();
+				box.value = ""; // clear whatever was typed
+				if (val === PASSWORD) {
+					location.href = "/ryan"; // correct password: go into the proxy
+					return;
 				}
-				if (SECRETS[word].toast) toast(SECRETS[word].toast);
-				else openCloak(SECRETS[word]);
+				const secret = SECRETS[val.toLowerCase()];
+				if (secret) {
+					if (secret.toast) toast(secret.toast);
+					else openCloak(secret);
+					return;
+				}
+				if (val) toast("thats not a password...");
 			});
 		</script>
 	</body>
