@@ -101,6 +101,160 @@
 				const d = w.document;
 				d.title = "about:blank";
 				d.body.style.cssText = "margin:0;padding:0;overflow:hidden;background:#0d1510";
+				if (target && target.img) {
+					// Show a picture, scaled to fit the window.
+					d.body.style.background = "#fff";
+					const img = d.createElement("img");
+					img.src = target.img;
+					img.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:contain";
+					d.body.appendChild(img);
+					location.replace("https://www.google.com");
+					return true;
+				}
+				const f = d.createElement("iframe");
+				f.src = new URL(target || "/app.html", location.href).href;
+				f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0";
+				f.setAttribute("allow", "fullscreen; autoplay; clipboard-read; clipboard-write");
+				f.setAttribute("allowfullscreen", "");
+				d.body.appendChild(f);
+				// Swap this tab over to Google so its back button skips this site.
+				location.replace("https://www.google.com");
+				return true;
+			}
+
+			// Bottom-right button
+			document.getElementById("open").addEventListener("click", () => openCloak());
+
+			// Secret words: typing one anywhere on the page opens its page in about:blank.
+			// "" means the word does nothing yet.
+			const SECRETS = {
+				ryan: "/app.html",
+				// Ryan's published Google Drawing (edit it in Google; this updates on its own).
+				harris: {
+					img: "https://docs.google.com/drawings/d/e/2PACX-1vT_McxKJ4BUAZ7UNFwe21umFexOMVYHLWmf_3Bx-P7N-Y3a4hs_FeBeWRiVsY75_GU0qEUjZRTkk0uC/pub?w=1920&h=1440",
+				},
+			};
+			const LONGEST = Math.max(...Object.keys(SECRETS).map((w) => w.length));
+			let typed = "";
+			document.addEventListener("keydown", (e) => {
+				if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+				typed = (typed + e.key.toLowerCase()).slice(-LONGEST);
+				const word = Object.keys(SECRETS).find((w) => typed.endsWith(w));
+				if (!word || !SECRETS[word]) return;
+				typed = "";
+				e.preventDefault(); // keep the last letter out of the search box
+				const box = document.querySelector('input[name="q"]');
+				if (document.activeElement === box && box.value.toLowerCase().endsWith(word.slice(0, -1))) {
+					box.value = box.value.slice(0, -(word.length - 1));
+				}
+				openCloak(SECRETS[word]);
+			});
+		</script>
+	</body>
+</html>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Search</title>
+		<link rel="icon" href="data:," />
+		<style>
+			* { box-sizing: border-box; }
+			html, body { height: 100%; margin: 0; }
+			body {
+				font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: #fff;
+				color: #222;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+			form {
+				display: flex;
+				gap: 8px;
+				width: min(560px, 90vw);
+				margin-top: -12vh;
+			}
+			input {
+				flex: 1;
+				min-width: 0;
+				height: 46px;
+				padding: 0 18px;
+				border: 1px solid #d6d6d6;
+				border-radius: 999px;
+				font: inherit;
+				font-size: 16px;
+				outline: none;
+			}
+			input:focus { border-color: #9a9a9a; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); }
+			form button {
+				height: 46px;
+				padding: 0 20px;
+				border: 1px solid #e3e3e3;
+				border-radius: 999px;
+				background: #f6f6f6;
+				color: #333;
+				font: inherit;
+				font-size: 14px;
+				cursor: pointer;
+			}
+			form button:hover { border-color: #cfcfcf; background: #f0f0f0; }
+			#open {
+				position: fixed;
+				right: 14px;
+				bottom: 14px;
+				width: 34px;
+				height: 34px;
+				border: 1px solid #e6e6e6;
+				border-radius: 50%;
+				background: #fafafa;
+				color: #999;
+				cursor: pointer;
+				display: grid;
+				place-items: center;
+			}
+			#open:hover { color: #555; border-color: #ccc; }
+			#open svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+			#msg {
+				position: fixed;
+				right: 14px;
+				bottom: 56px;
+				max-width: 240px;
+				font-size: 12px;
+				color: #888;
+				text-align: right;
+				display: none;
+			}
+		</style>
+	</head>
+	<body>
+		<form action="https://duckduckgo.com/" method="get" autocomplete="off">
+			<input name="q" type="text" placeholder="Search" aria-label="Search" autofocus />
+			<button type="submit">Search</button>
+		</form>
+
+		<p id="msg">Pop-ups are blocked. Allow pop-ups for this site, then try again.</p>
+		<button id="open" type="button" title="Open" aria-label="Open">
+			<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg>
+		</button>
+
+		<script>
+			"use strict";
+			// Opens the proxy (/app.html) inside a real about:blank tab.
+			const nativeOpen = window.open.bind(window);
+			function openCloak(target) {
+				let w = null;
+				try {
+					w = nativeOpen("about:blank", "_blank");
+				} catch {}
+				if (!w || w.closed) {
+					document.getElementById("msg").style.display = "block";
+					return false;
+				}
+				const d = w.document;
+				d.title = "about:blank";
+				d.body.style.cssText = "margin:0;padding:0;overflow:hidden;background:#0d1510";
 				const f = d.createElement("iframe");
 				f.src = new URL(target || "/app.html", location.href).href;
 				f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0";
