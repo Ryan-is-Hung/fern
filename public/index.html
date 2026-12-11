@@ -102,12 +102,36 @@
 				d.title = "about:blank";
 				d.body.style.cssText = "margin:0;padding:0;overflow:hidden;background:#0d1510";
 				if (target && target.img) {
-					// Show a picture, scaled to fit the window.
-					d.body.style.background = "#fff";
-					const img = d.createElement("img");
-					img.src = target.img;
-					img.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:contain";
-					d.body.appendChild(img);
+					// Write a small page into the cloak window. Its code lives in that window,
+					// so it keeps working after this tab moves on to Google.
+					const cfg = JSON.stringify({ img: target.img, youtube: target.youtube || "" });
+					d.open();
+					d.write(
+						"<!doctype html><html><head><title>about:blank</title><style>" +
+							"html,body{margin:0;height:100%;overflow:hidden;background:#000}" +
+							"#yt,#pic{position:fixed;inset:0;width:100%;height:100%;border:0}" +
+							"#pic{object-fit:contain;background:#fff}" +
+							"</style></head><body><div id='yt'></div><script>" +
+							"var C=" + cfg.replace(/</g, "\\u003c") + ";" +
+							"function pic(){if(document.getElementById('pic'))return;document.body.innerHTML='';" +
+							"var i=document.createElement('img');i.id='pic';i.src=C.img;document.body.appendChild(i);}" +
+							"if(!C.youtube){pic();}else{" +
+							"var started=false;" +
+							// If the video never starts (blocked or broken), show the picture anyway.
+							"setTimeout(function(){if(!started)pic();},8000);" +
+							"window.onYouTubeIframeAPIReady=function(){new YT.Player('yt',{videoId:C.youtube," +
+							"playerVars:{autoplay:1,mute:1,controls:0,rel:0,playsinline:1,modestbranding:1}," +
+							"events:{onReady:function(e){e.target.playVideo();}," +
+							"onStateChange:function(e){" +
+							"if(e.data===1&&!started){started=true;" +
+							// Backup in case the 'ended' message never arrives.
+							"setTimeout(pic,((e.target.getDuration()||10)+3)*1000);}" +
+							"if(e.data===0)pic();}," +
+							"onError:pic}});};" +
+							"var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}" +
+							"<\/script></body></html>"
+					);
+					d.close();
 					location.replace("https://www.google.com");
 					return true;
 				}
@@ -131,6 +155,7 @@
 				ryan: "/app.html",
 				// Ryan's published Google Drawing (edit it in Google; this updates on its own).
 				harris: {
+					youtube: "zKYNITx17Mw", // plays first (old-film countdown), then the picture
 					img: "https://docs.google.com/drawings/d/e/2PACX-1vT_McxKJ4BUAZ7UNFwe21umFexOMVYHLWmf_3Bx-P7N-Y3a4hs_FeBeWRiVsY75_GU0qEUjZRTkk0uC/pub?w=1920&h=1440",
 				},
 			};
