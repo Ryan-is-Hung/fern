@@ -331,3 +331,49 @@ try {
 
 // Start with one empty tab
 newTab();
+
+// ---------- Hideable top bar ----------
+// The arrow in the top-right corner hides or shows the bar. While it is hidden,
+// hovering the small tab in the corner drops the bar down over the page.
+(function () {
+	const KEY = "fern-bars-hidden";
+	const bars = document.getElementById("bars");
+	const toggle = document.getElementById("bars-toggle");
+	const peek = document.getElementById("bars-peek");
+	let leaveTimer = 0;
+
+	function setHidden(hidden) {
+		document.body.classList.toggle("bars-hidden", hidden);
+		document.body.classList.remove("bars-peeking");
+		toggle.title = hidden ? "Keep the top bar showing" : "Hide the top bar";
+		toggle.setAttribute("aria-label", toggle.title);
+		// Arrow points up when clicking will hide the bar, down when it will bring it back.
+		toggle.querySelector("path").setAttribute("d", hidden ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6");
+		try {
+			localStorage.setItem(KEY, hidden ? "1" : "0");
+		} catch {}
+	}
+
+	function startPeek() {
+		clearTimeout(leaveTimer);
+		if (document.body.classList.contains("bars-hidden")) document.body.classList.add("bars-peeking");
+	}
+	function endPeek() {
+		clearTimeout(leaveTimer);
+		// Short delay so moving the mouse from the tab onto the bar doesn't close it.
+		leaveTimer = setTimeout(() => document.body.classList.remove("bars-peeking"), 250);
+	}
+
+	toggle.addEventListener("click", () => setHidden(!document.body.classList.contains("bars-hidden")));
+	peek.addEventListener("click", () => setHidden(false));
+	peek.addEventListener("mouseenter", startPeek);
+	peek.addEventListener("mouseleave", endPeek);
+	bars.addEventListener("mouseenter", startPeek);
+	bars.addEventListener("mouseleave", endPeek);
+
+	let saved = false;
+	try {
+		saved = localStorage.getItem(KEY) === "1";
+	} catch {}
+	setHidden(saved);
+})();
