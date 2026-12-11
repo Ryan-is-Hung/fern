@@ -178,8 +178,12 @@
 			// Bottom-right button
 			document.getElementById("open").addEventListener("click", () => toast(MOVED));
 
-			// The search box doesn't go anywhere: Enter and the Search button do nothing.
-			document.querySelector("form").addEventListener("submit", (e) => e.preventDefault());
+			// The search box doesn't go anywhere. Entering anything that isn't a secret word
+			// just shows a short message.
+			document.querySelector("form").addEventListener("submit", (e) => {
+				e.preventDefault();
+				if (document.querySelector('input[name="q"]').value.trim()) toast("thats not a password...");
+			});
 
 			// Secret words: typing one anywhere on the page opens its page in about:blank.
 			// "" means the word does nothing yet.
