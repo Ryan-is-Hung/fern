@@ -35,7 +35,7 @@
 		d.title = "Grades and Attendance";
 		const icon = d.createElement("link");
 		icon.rel = "icon";
-		icon.href = location.origin + "/wontanium.svg";
+		icon.href = location.origin + "/face.webp";
 		d.head.appendChild(icon);
 		d.body.style.cssText = "margin:0;padding:0;overflow:hidden;background:#0d1510";
 		const f = d.createElement("iframe");
