@@ -18,9 +18,14 @@ const publicPath = fileURLToPath(new URL("../public/", import.meta.url));
 // Wisp Configuration: Refer to the documentation at https://www.npmjs.com/package/@mercuryworkshop/wisp-js
 
 logging.set_level(logging.NONE);
+
+// Ad networks and trackers (matches the domain and any subdomain of it).
+const AD_HOSTS = /(^|\.)(doubleclick\.net|googlesyndication\.com|googletagservices\.com|googleadservices\.com|adservice\.google\.com|adtrafficquality\.google|pagead2\.googlesyndication\.com|amazon-adsystem\.com|criteo\.com|criteo\.net|rubiconproject\.com|pubmatic\.com|openx\.net|adnxs\.com|3lift\.com|gumgum\.com|seedtag\.com|smartadserver\.com|indexww\.com|casalemedia\.com|media\.net|richaudience\.com|btloader\.com|intergient\.com|playwire\.com|sharethrough\.com|teads\.tv|taboola\.com|outbrain\.com|moatads\.com|adsrvr\.org|yieldmo\.com|lijit\.com|sovrn\.com|33across\.com|id5-sync\.com|liadm\.com|scorecardresearch\.com|quantserve\.com|quantcount\.com|adform\.net|onetag-sys\.com|sonobi\.com|bidswitch\.net|rlcdn\.com|crwdcntrl\.net|demdex\.net|everesttech\.net|mathtag\.com|contextweb\.com|districtm\.io|emxdgt\.com|kargo\.com|minutemedia-prebid\.com|undertone\.com|unrulymedia\.com|yieldlab\.net|zemanta\.com|adsafeprotected\.com|doubleverify\.com|confiant-integrations\.net)$/i;
 Object.assign(wisp.options, {
 	allow_udp_streams: false,
-	hostname_blacklist: [/example\.com/],
+	// Ad and tracker servers are blocked. Pages like Minellion load 30+ ad frames,
+	// and running all of them through the proxy can crash the tab on slow computers.
+	hostname_blacklist: [/example\.com/, AD_HOSTS],
 	dns_servers: ["1.1.1.3", "1.0.0.3"],
 });
 
