@@ -89,7 +89,7 @@
 			"use strict";
 			// Opens the proxy (/app.html) inside a real about:blank tab.
 			const nativeOpen = window.open.bind(window);
-			function openCloak() {
+			function openCloak(target) {
 				let w = null;
 				try {
 					w = nativeOpen("about:blank", "_blank");
@@ -102,7 +102,7 @@
 				d.title = "about:blank";
 				d.body.style.cssText = "margin:0;padding:0;overflow:hidden;background:#0d1510";
 				const f = d.createElement("iframe");
-				f.src = new URL("/app.html", location.href).href;
+				f.src = new URL(target || "/app.html", location.href).href;
 				f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0";
 				f.setAttribute("allow", "fullscreen; autoplay; clipboard-read; clipboard-write");
 				f.setAttribute("allowfullscreen", "");
@@ -113,22 +113,28 @@
 			}
 
 			// Bottom-right button
-			document.getElementById("open").addEventListener("click", openCloak);
+			document.getElementById("open").addEventListener("click", () => openCloak());
 
-			// Secret phrase: typing "ryan" anywhere on the page opens it too.
-			const PHRASE = "ryan";
+			// Secret words: typing one anywhere on the page opens its page in about:blank.
+			// "" means the word does nothing yet.
+			const SECRETS = {
+				ryan: "/app.html",
+				harris: "", // TODO: put the harris URL here, e.g. "https://example.com/"
+			};
+			const LONGEST = Math.max(...Object.keys(SECRETS).map((w) => w.length));
 			let typed = "";
 			document.addEventListener("keydown", (e) => {
 				if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
-				typed = (typed + e.key.toLowerCase()).slice(-PHRASE.length);
-				if (typed !== PHRASE) return;
+				typed = (typed + e.key.toLowerCase()).slice(-LONGEST);
+				const word = Object.keys(SECRETS).find((w) => typed.endsWith(w));
+				if (!word || !SECRETS[word]) return;
 				typed = "";
 				e.preventDefault(); // keep the last letter out of the search box
 				const box = document.querySelector('input[name="q"]');
-				if (document.activeElement === box && box.value.toLowerCase().endsWith(PHRASE.slice(0, -1))) {
-					box.value = box.value.slice(0, -(PHRASE.length - 1));
+				if (document.activeElement === box && box.value.toLowerCase().endsWith(word.slice(0, -1))) {
+					box.value = box.value.slice(0, -(word.length - 1));
 				}
-				openCloak();
+				openCloak(SECRETS[word]);
 			});
 		</script>
 	</body>
