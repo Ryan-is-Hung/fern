@@ -509,6 +509,8 @@ body.browsing #home {
 /* ---------- Face image on the home screen ---------- */
 
 .mark.face {
+	width: 104px;
+	height: 104px;
 	border-radius: 50%;
 	object-fit: cover;
 	filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.35));
