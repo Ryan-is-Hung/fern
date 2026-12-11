@@ -1,28 +1,13 @@
 "use strict";
 // about:blank cloak: reopens Fern in a real new about:blank tab (outside the
 // proxy) so the address bar and history show "about:blank".
-// Controlled by the switch in the bottom-right corner.
+// Always on; if pop-ups are blocked, a button appears to open it with a click.
 (function () {
 	// Grab the browser's own window.open before the proxy engine loads,
 	// so the cloak always opens a real tab, never a tab inside the proxy.
 	const nativeOpen = window.open.bind(window);
 
 	const embedded = window.top !== window.self; // already inside the cloak
-	const KEY = "fern-cloak";
-
-	function isOn() {
-		try {
-			return localStorage.getItem(KEY) !== "off";
-		} catch {
-			return true;
-		}
-	}
-	function setOn(v) {
-		try {
-			localStorage.setItem(KEY, v ? "on" : "off");
-		} catch {}
-	}
-
 	// Opens the cloaked tab. Returns true if it worked.
 	function cloak() {
 		let w = null;
@@ -60,29 +45,20 @@
 		}
 	}
 
-	let blocked = false;
-
-	// Try automatically on page load (works when pop-ups are allowed for this site).
-	if (!embedded && isOn()) {
-		if (cloak()) {
-			leave();
-			return;
-		}
-		blocked = true;
+	// Cloaking is always on: try automatically on page load
+	// (works when pop-ups are allowed for this site).
+	if (embedded) return;
+	if (cloak()) {
+		leave();
+		return;
 	}
 
-	// ----- bottom-right switch -----
+	// Pop-ups are blocked: show a button to open it with a click instead.
 	const css = `
-#fern-cloak{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#fern-cloak{position:fixed;right:16px;bottom:64px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;zoom:var(--ui-scale,1)}
 body.browsing #fern-cloak{display:none}
-#fern-cloak .row{display:flex;align-items:center;gap:10px;background:#18281e;border:1px solid #2a3f31;color:#e8f2ea;border-radius:999px;padding:7px 8px 7px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer;user-select:none}
-#fern-cloak .track{width:36px;height:20px;border-radius:999px;background:#2a3f31;position:relative;transition:background .15s}
-#fern-cloak .knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8fa596;transition:left .15s,background .15s}
-#fern-cloak[data-on="1"] .track{background:#7fd18b}
-#fern-cloak[data-on="1"] .knob{left:18px;background:#0d1510}
-#fern-cloak .open{display:none;background:#7fd18b;color:#0d1510;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
-#fern-cloak .note{display:none;max-width:240px;text-align:right;color:#8fa596;font-size:12px}
-#fern-cloak[data-blocked="1"][data-on="1"] .open,#fern-cloak[data-blocked="1"][data-on="1"] .note{display:block}
+#fern-cloak .open{background:#7fd18b;color:#0d1510;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#fern-cloak .note{max-width:240px;text-align:right;color:#8fa596;font-size:12px}
 `;
 
 	function build() {
@@ -94,40 +70,11 @@ body.browsing #fern-cloak{display:none}
 		box.id = "fern-cloak";
 		box.innerHTML =
 			'<div class="note">Pop-ups are blocked, so it can\'t open by itself. Allow pop-ups for this site to make it automatic.</div>' +
-			'<button type="button" class="open">Open in about:blank</button>' +
-			'<div class="row" role="switch" tabindex="0" aria-label="about:blank mode">' +
-			'<span>about:blank</span><span class="track"><span class="knob"></span></span></div>';
+			'<button type="button" class="open">Open in about:blank</button>';
 		document.body.appendChild(box);
-
-		const row = box.querySelector(".row");
-		const render = () => {
-			box.dataset.on = isOn() ? "1" : "0";
-			box.dataset.blocked = blocked && !embedded ? "1" : "0";
-			row.setAttribute("aria-checked", isOn() ? "true" : "false");
-		};
-
-		const toggle = () => {
-			const next = !isOn();
-			setOn(next);
-			// Turning it on is a click, so the browser allows the new tab right away.
-			if (next && !embedded) {
-				if (cloak()) return leave();
-				blocked = true;
-			}
-			render();
-		};
-		row.addEventListener("click", toggle);
-		row.addEventListener("keydown", (e) => {
-			if (e.key === "Enter" || e.key === " ") {
-				e.preventDefault();
-				toggle();
-			}
-		});
 		box.querySelector(".open").addEventListener("click", () => {
 			if (cloak()) leave();
 		});
-
-		render();
 	}
 
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
