@@ -505,3 +505,103 @@ body.browsing #home {
 		padding: 0 16px;
 	}
 }
+
+/* ---------- Face image on the home screen ---------- */
+
+.mark.face {
+	border-radius: 50%;
+	object-fit: cover;
+	filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- Hideable top bar ---------- */
+
+#tabstrip {
+	padding-right: 4px;
+}
+
+#bars-toggle {
+	flex: none;
+	width: 28px;
+	height: 28px;
+	margin: 0 0 2px auto;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--muted);
+	cursor: pointer;
+	display: grid;
+	place-items: center;
+}
+
+#bars-toggle:hover {
+	background: var(--panel);
+	color: var(--ink);
+}
+
+#bars-toggle svg,
+#bars-peek svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+#bars {
+	transition: transform 0.18s ease;
+}
+
+#bars-peek {
+	display: none;
+	position: fixed;
+	top: 0;
+	right: 14px;
+	z-index: 11;
+	width: 36px;
+	height: 18px;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-top: 0;
+	border-radius: 0 0 8px 8px;
+	background: var(--bg2);
+	color: var(--muted);
+	cursor: pointer;
+	place-items: center;
+	opacity: 0.85;
+}
+
+#bars-peek:hover {
+	color: var(--ink);
+	opacity: 1;
+}
+
+/* Hidden: the bar slides up and the page uses the whole screen. */
+body.bars-hidden #bars {
+	transform: translateY(-100%);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+body.bars-hidden .sj-frame {
+	top: 0;
+	height: 100vh;
+}
+
+body.bars-hidden #home {
+	padding-top: 0;
+}
+
+body.bars-hidden #bars-peek {
+	display: grid;
+}
+
+/* Peeking: the bar drops down over the page without moving it. */
+body.bars-hidden.bars-peeking #bars {
+	transform: none;
+}
+
+body.bars-hidden.bars-peeking #bars-peek {
+	display: none;
+}
