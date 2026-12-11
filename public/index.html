@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Periodic Table Study Notes</title>
-		<link rel="icon" href="data:," />
+		<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Crect x='2' y='2' width='60' height='60' rx='7' fill='#fde68a' stroke='#92400e' stroke-width='2.5'/%3E %3Ctext x='7' y='15' font-family='Arial, Helvetica, sans-serif' font-size='10' font-weight='700' fill='#92400e'%3E67%3C/text%3E %3Cg transform='translate(32 27)'%3E %3Cpath d='M-15 2 C-15 -9 -7 -13 0 -13 C7 -13 15 -9 15 2 C10 7 -10 7 -15 2 Z' fill='#fff7e6' stroke='#b45309' stroke-width='1.6'/%3E %3Cpath d='M-15 2 C-19 4 -21 0 -18 -3 M15 2 C19 4 21 0 18 -3' fill='none' stroke='#b45309' stroke-width='1.6' stroke-linecap='round'/%3E %3Cpath d='M-7 -6 Q-5 -2 -7 2 M0 -8 Q2 -3 0 2 M7 -6 Q9 -2 7 2' fill='none' stroke='#d6a25b' stroke-width='1.3' stroke-linecap='round'/%3E %3C/g%3E %3Ctext x='32' y='48' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='800' fill='#1f2937'%3EWT%3C/text%3E %3Ctext x='32' y='58' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-size='7' font-weight='600' fill='#374151'%3EWontanium%3C/text%3E %3C/svg%3E" />
 		<style>
 			* { box-sizing: border-box; }
 			html { scroll-behavior: smooth; }
@@ -199,6 +199,10 @@
 			#info dt { color: #6b7280; padding-right: 14px; }
 			#info dd { text-align: right; font-weight: 600; color: #111827; }
 			#info .note { font-size: 12px; color: #6b7280; margin-top: 12px; }
+			.ions { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; }
+			.ions td { padding: 7px 14px; }
+			.ions td:last-child { white-space: nowrap; font-weight: 600; }
+			h3.sub { margin: 22px 0 8px; }
 			@media (max-width: 640px) {
 				h1 { font-size: 27px; }
 				form input { width: 140px; }
@@ -213,6 +217,7 @@
 					<a href="#reference">Reference</a>
 					<a href="#table">Table</a>
 					<a href="#memorize">Memorize</a>
+					<a href="#ions">Ions</a>
 					<a href="#practice">Practice</a>
 					<a href="#tips">Study Tips</a>
 				</nav>
@@ -297,6 +302,48 @@
 							</tbody>
 						</table>
 					</div>
+				</section>
+
+				<section id="ions">
+					<h2>Polyatomic Ions</h2>
+					<p class="hint">A polyatomic ion is a group of atoms bonded together that carries an overall charge. These are the ones most chemistry classes expect you to know.</p>
+					<div class="ions">
+						<div class="card">
+							<table>
+								<caption>Charge +1 and +2 (positive ions)</caption>
+								<thead><tr><th>Name</th><th>Formula</th></tr></thead>
+								<tbody><tr><td>Ammonium</td><td>NH<sub>4</sub><sup>+</sup></td></tr><tr><td>Hydronium</td><td>H<sub>3</sub>O<sup>+</sup></td></tr><tr><td>Mercury(I)</td><td>Hg<sub>2</sub><sup>2+</sup></td></tr></tbody>
+							</table>
+						</div>
+						<div class="card">
+							<table>
+								<caption>Charge &minus;1</caption>
+								<thead><tr><th>Name</th><th>Formula</th></tr></thead>
+								<tbody><tr><td>Acetate</td><td>C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>&minus;</sup></td></tr><tr><td>Bromate</td><td>BrO<sub>3</sub><sup>&minus;</sup></td></tr><tr><td>Chlorate</td><td>ClO<sub>3</sub><sup>&minus;</sup></td></tr><tr><td>Chlorite</td><td>ClO<sub>2</sub><sup>&minus;</sup></td></tr><tr><td>Cyanate</td><td>OCN<sup>&minus;</sup></td></tr><tr><td>Cyanide</td><td>CN<sup>&minus;</sup></td></tr><tr><td>Dihydrogen phosphate</td><td>H<sub>2</sub>PO<sub>4</sub><sup>&minus;</sup></td></tr><tr><td>Hydrogen carbonate (bicarbonate)</td><td>HCO<sub>3</sub><sup>&minus;</sup></td></tr><tr><td>Hydrogen sulfate (bisulfate)</td><td>HSO<sub>4</sub><sup>&minus;</sup></td></tr><tr><td>Hydrogen sulfite (bisulfite)</td><td>HSO<sub>3</sub><sup>&minus;</sup></td></tr><tr><td>Hydroxide</td><td>OH<sup>&minus;</sup></td></tr><tr><td>Hypochlorite</td><td>ClO<sup>&minus;</sup></td></tr><tr><td>Iodate</td><td>IO<sub>3</sub><sup>&minus;</sup></td></tr><tr><td>Nitrate</td><td>NO<sub>3</sub><sup>&minus;</sup></td></tr><tr><td>Nitrite</td><td>NO<sub>2</sub><sup>&minus;</sup></td></tr><tr><td>Perchlorate</td><td>ClO<sub>4</sub><sup>&minus;</sup></td></tr><tr><td>Permanganate</td><td>MnO<sub>4</sub><sup>&minus;</sup></td></tr><tr><td>Thiocyanate</td><td>SCN<sup>&minus;</sup></td></tr></tbody>
+							</table>
+						</div>
+						<div class="card">
+							<table>
+								<caption>Charge &minus;2</caption>
+								<thead><tr><th>Name</th><th>Formula</th></tr></thead>
+								<tbody><tr><td>Carbonate</td><td>CO<sub>3</sub><sup>2&minus;</sup></td></tr><tr><td>Chromate</td><td>CrO<sub>4</sub><sup>2&minus;</sup></td></tr><tr><td>Dichromate</td><td>Cr<sub>2</sub>O<sub>7</sub><sup>2&minus;</sup></td></tr><tr><td>Hydrogen phosphate</td><td>HPO<sub>4</sub><sup>2&minus;</sup></td></tr><tr><td>Oxalate</td><td>C<sub>2</sub>O<sub>4</sub><sup>2&minus;</sup></td></tr><tr><td>Peroxide</td><td>O<sub>2</sub><sup>2&minus;</sup></td></tr><tr><td>Silicate</td><td>SiO<sub>3</sub><sup>2&minus;</sup></td></tr><tr><td>Sulfate</td><td>SO<sub>4</sub><sup>2&minus;</sup></td></tr><tr><td>Sulfite</td><td>SO<sub>3</sub><sup>2&minus;</sup></td></tr><tr><td>Thiosulfate</td><td>S<sub>2</sub>O<sub>3</sub><sup>2&minus;</sup></td></tr></tbody>
+							</table>
+						</div>
+						<div class="card">
+							<table>
+								<caption>Charge &minus;3</caption>
+								<thead><tr><th>Name</th><th>Formula</th></tr></thead>
+								<tbody><tr><td>Arsenate</td><td>AsO<sub>4</sub><sup>3&minus;</sup></td></tr><tr><td>Borate</td><td>BO<sub>3</sub><sup>3&minus;</sup></td></tr><tr><td>Phosphate</td><td>PO<sub>4</sub><sup>3&minus;</sup></td></tr><tr><td>Phosphite</td><td>PO<sub>3</sub><sup>3&minus;</sup></td></tr></tbody>
+							</table>
+						</div>
+					</div>
+					<h3 class="sub">Naming patterns that make them easier</h3>
+					<ul class="tips">
+						<li><b>-ate vs. -ite:</b> the -ite ion has one fewer oxygen than the -ate ion, with the same charge (nitrate NO<sub>3</sub><sup>&minus;</sup>, nitrite NO<sub>2</sub><sup>&minus;</sup>).</li>
+						<li><b>per- and hypo-:</b> per&hellip;ate has one more oxygen than -ate; hypo&hellip;ite has one fewer than -ite (perchlorate ClO<sub>4</sub><sup>&minus;</sup>, chlorate ClO<sub>3</sub><sup>&minus;</sup>, chlorite ClO<sub>2</sub><sup>&minus;</sup>, hypochlorite ClO<sup>&minus;</sup>).</li>
+						<li><b>Adding hydrogen:</b> each H<sup>+</sup> added raises the charge by 1 (CO<sub>3</sub><sup>2&minus;</sup> becomes HCO<sub>3</sub><sup>&minus;</sup>).</li>
+						<li><b>The most common positive ones:</b> ammonium (NH<sub>4</sub><sup>+</sup>) and hydronium (H<sub>3</sub>O<sup>+</sup>).</li>
+					</ul>
 				</section>
 
 				<section id="practice">
