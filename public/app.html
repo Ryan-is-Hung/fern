@@ -20,7 +20,14 @@
 		<!-- Home screen -->
 		<main id="home">
 			<div class="hero">
-				<img class="mark" src="fern.svg" alt="" />
+				<!-- Shows face.png once it is uploaded; until then, the flower. -->
+				<img
+					class="mark"
+					src="face.png"
+					alt=""
+					onload="if (this.src.indexOf('face.png') !== -1) this.classList.add('face')"
+					onerror="this.onerror = null; this.src = 'fern.svg'"
+				/>
 				<h1>Ryan</h1>
 				<p class="tagline">Browse the web through your own server.</p>
 
@@ -88,6 +95,9 @@
 			<div id="tabstrip">
 				<div id="tabs" role="tablist"></div>
 				<button type="button" id="tab-new" title="New tab" aria-label="New tab">+</button>
+				<button type="button" id="bars-toggle" title="Hide the top bar" aria-label="Hide the top bar">
+					<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg>
+				</button>
 			</div>
 			<div id="toolbar">
 				<button type="button" id="btn-home" class="brand" title="Home" aria-label="Home">Ryan</button>
@@ -105,5 +115,10 @@
 				</form>
 			</div>
 		</div>
+
+		<!-- Shown in the top-right corner while the bar is hidden. Hover to peek, click to bring the bar back. -->
+		<button type="button" id="bars-peek" title="Show the top bar" aria-label="Show the top bar">
+			<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
+		</button>
 	</body>
 </html>
