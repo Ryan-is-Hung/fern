@@ -603,3 +603,163 @@ body.bars-hidden #bars-peek {
 body.bars-hidden.bars-peeking #bars {
 	transform: none;
 }
+
+/* ---------- Size (adjustable in Settings) ---------- */
+
+:root {
+	--ui-scale: 0.9;
+}
+
+#home,
+#bars,
+#bars-peek,
+#settings-btn,
+#settings {
+	zoom: var(--ui-scale);
+}
+
+/* The bar is zoomed, so the page frame starts where the smaller bar ends. */
+.sj-frame {
+	top: calc(var(--bars-h) * var(--ui-scale));
+	height: calc(100vh - var(--bars-h) * var(--ui-scale));
+}
+
+#home {
+	min-height: calc(100vh / var(--ui-scale));
+}
+
+/* One bookmark, right under the search bar */
+.shortcuts {
+	margin-top: 18px;
+}
+
+/* ---------- Settings ---------- */
+
+#settings-btn {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 12;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	background: var(--panel);
+	color: var(--muted);
+	cursor: pointer;
+	display: grid;
+	place-items: center;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+#settings-btn:hover,
+#settings-btn[aria-expanded="true"] {
+	color: var(--ink);
+	border-color: var(--accent);
+}
+
+#settings-btn svg {
+	width: 20px;
+	height: 20px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+body.browsing #settings-btn {
+	opacity: 0.55;
+}
+
+body.browsing #settings-btn:hover {
+	opacity: 1;
+}
+
+#settings {
+	position: fixed;
+	right: 16px;
+	bottom: 66px;
+	z-index: 12;
+	width: 300px;
+	padding: 16px 18px 14px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--panel);
+	color: var(--ink);
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+	font-size: 14px;
+}
+
+#settings[hidden] {
+	display: none;
+}
+
+#settings h2 {
+	margin: 0 0 12px;
+	font-size: 16px;
+}
+
+#settings .set-row {
+	display: flex;
+	justify-content: space-between;
+	color: var(--muted);
+}
+
+#settings output {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+#set-size {
+	width: 100%;
+	margin: 8px 0 16px;
+	accent-color: var(--accent);
+}
+
+#settings .set-label {
+	color: var(--muted);
+	margin-bottom: 6px;
+}
+
+.set-bar {
+	display: flex;
+	gap: 6px;
+}
+
+.set-bar input {
+	flex: 1;
+	min-width: 0;
+	height: 34px;
+	padding: 0 10px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--bg);
+	color: var(--ink);
+	font: inherit;
+	font-size: 13px;
+	outline: none;
+}
+
+.set-bar input:focus {
+	border-color: var(--accent);
+}
+
+.set-bar button {
+	height: 34px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--accent);
+	color: var(--accent-ink);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.set-note {
+	margin: 10px 0 0;
+	font-size: 12px;
+	color: var(--muted);
+}
