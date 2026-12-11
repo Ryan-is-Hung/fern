@@ -639,7 +639,7 @@ body.bars-hidden.bars-peeking #bars {
 	position: fixed;
 	right: 16px;
 	bottom: 16px;
-	z-index: 12;
+	z-index: 60; /* above the pop-up notice */
 	width: 40px;
 	height: 40px;
 	padding: 0;
@@ -681,7 +681,7 @@ body.browsing #settings-btn:hover {
 	position: fixed;
 	right: 16px;
 	bottom: 66px;
-	z-index: 12;
+	z-index: 60; /* above the pop-up notice */
 	width: 300px;
 	padding: 16px 18px 14px;
 	border: 1px solid var(--line);
