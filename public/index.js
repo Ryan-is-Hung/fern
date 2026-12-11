@@ -163,7 +163,9 @@ function renderTabs() {
 }
 
 function updateTitle() {
-	document.title = active && active.url ? (active.title || hostOf(active.url)) + " · Ryan" : "Ryan";
+	// A tab name chosen in Settings wins over the page title.
+	const custom = typeof customTitle === "function" ? customTitle() : "";
+	document.title = custom || (active && active.url ? (active.title || hostOf(active.url)) + " · Ryan" : "Ryan");
 }
 
 function activate(t) {
@@ -376,4 +378,79 @@ newTab();
 		saved = localStorage.getItem(KEY) === "1";
 	} catch {}
 	setHidden(saved);
+})();
+
+// ---------- Settings (saved only on this device) ----------
+const SIZE_KEY = "fern-ui-scale";
+const TITLE_KEY = "fern-tab-title";
+const DEFAULT_TITLE = "Grades and Attendance";
+
+function customTitle() {
+	try {
+		return localStorage.getItem(TITLE_KEY) || "";
+	} catch {
+		return "";
+	}
+}
+
+// Sets the name shown in the browser tab. Inside the about:blank cloak,
+// the visible tab is the outer about:blank page, so name that one too.
+function applyTabTitle() {
+	const name = customTitle();
+	try {
+		if (window.top !== window.self) window.top.document.title = name || DEFAULT_TITLE;
+	} catch {}
+	updateTitle();
+}
+
+(function () {
+	const btn = document.getElementById("settings-btn");
+	const panel = document.getElementById("settings");
+	const size = document.getElementById("set-size");
+	const sizeVal = document.getElementById("set-size-val");
+	const titleForm = document.getElementById("set-title-form");
+	const titleInput = document.getElementById("set-title");
+
+	function applySize(pct) {
+		document.documentElement.style.setProperty("--ui-scale", String(pct / 100));
+		size.value = pct;
+		sizeVal.textContent = pct + "%";
+	}
+
+	let pct = 90;
+	try {
+		pct = parseInt(localStorage.getItem(SIZE_KEY), 10) || 90;
+	} catch {}
+	applySize(pct);
+	titleInput.value = customTitle();
+	applyTabTitle();
+
+	size.addEventListener("input", () => {
+		applySize(+size.value);
+		try {
+			localStorage.setItem(SIZE_KEY, size.value);
+		} catch {}
+	});
+
+	titleForm.addEventListener("submit", (e) => {
+		e.preventDefault();
+		const name = titleInput.value.trim();
+		try {
+			if (name) localStorage.setItem(TITLE_KEY, name);
+			else localStorage.removeItem(TITLE_KEY);
+		} catch {}
+		applyTabTitle();
+	});
+
+	function setOpen(open) {
+		panel.hidden = !open;
+		btn.setAttribute("aria-expanded", open ? "true" : "false");
+	}
+	btn.addEventListener("click", () => setOpen(panel.hidden));
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape") setOpen(false);
+	});
+	document.addEventListener("mousedown", (e) => {
+		if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) setOpen(false);
+	});
 })();
