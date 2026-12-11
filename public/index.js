@@ -442,6 +442,137 @@ function applyTabTitle() {
 		applyTabTitle();
 	});
 
+	// ----- Move a login to another computer -----
+	// The proxy keeps each site's cookies in its own IndexedDB ("$scramjet").
+	// Export copies those cookies (plus any per-site localStorage) into a code
+	// or a file; import writes them back, so a login moves between computers.
+	const codeBox = document.getElementById("set-code");
+	const codeNote = document.getElementById("set-code-note");
+	const fileInput = document.getElementById("set-file");
+
+	function note(msg) {
+		codeNote.textContent = msg;
+	}
+	function openDB() {
+		return new Promise((res, rej) => {
+			const q = indexedDB.open("$scramjet");
+			q.onsuccess = () => res(q.result);
+			q.onerror = () => rej(q.error);
+		});
+	}
+	function reqP(r) {
+		return new Promise((res, rej) => {
+			r.onsuccess = () => res(r.result);
+			r.onerror = () => rej(r.error);
+		});
+	}
+
+	async function exportSession() {
+		const out = { v: 1, inline: true, cookies: [], storage: {} };
+		try {
+			const db = await openDB();
+			if ([...db.objectStoreNames].includes("cookies")) {
+				const store = db.transaction("cookies", "readonly").objectStore("cookies");
+				out.inline = !!store.keyPath; // in-line key vs. separate key
+				const keys = await reqP(store.getAllKeys());
+				const vals = await reqP(store.getAll());
+				out.cookies = vals.map((value, i) => (out.inline ? { value } : { key: keys[i], value }));
+			}
+			db.close();
+		} catch {}
+		// Any login a site keeps in localStorage (stored here as "host@name").
+		try {
+			for (let i = 0; i < localStorage.length; i++) {
+				const k = localStorage.key(i);
+				if (k.includes("@") && !k.startsWith("fern-")) out.storage[k] = localStorage.getItem(k);
+			}
+		} catch {}
+		return btoa(unescape(encodeURIComponent(JSON.stringify(out))));
+	}
+
+	async function importSession(code) {
+		const data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+		if (!data || data.v !== 1) throw new Error("bad");
+		try {
+			const db = await openDB();
+			if (data.cookies && data.cookies.length && [...db.objectStoreNames].includes("cookies")) {
+				const tx = db.transaction("cookies", "readwrite");
+				const store = tx.objectStore("cookies");
+				for (const c of data.cookies) {
+					if (store.keyPath) store.put(c.value);
+					else store.put(c.value, c.key);
+				}
+				await new Promise((res) => {
+					tx.oncomplete = res;
+					tx.onerror = res;
+				});
+			}
+			db.close();
+		} catch {}
+		try {
+			for (const [k, v] of Object.entries(data.storage || {})) localStorage.setItem(k, v);
+		} catch {}
+	}
+
+	document.getElementById("set-copy").addEventListener("click", async () => {
+		const code = await exportSession();
+		codeBox.value = code;
+		codeBox.focus();
+		codeBox.select();
+		let copied = false;
+		try {
+			await navigator.clipboard.writeText(code);
+			copied = true;
+		} catch {
+			try {
+				copied = document.execCommand("copy");
+			} catch {}
+		}
+		note(copied ? "Copied. Paste it on the other computer and click Import." : "Select the code above and copy it, then paste it on the other computer.");
+	});
+
+	document.getElementById("set-import").addEventListener("click", async () => {
+		const code = codeBox.value.trim();
+		if (!code) return note("Paste a login code into the box first.");
+		try {
+			await importSession(code);
+			note("Imported. Reloading\u2026");
+			setTimeout(() => location.reload(), 600);
+		} catch {
+			note("That code didn't work. Copy it again on the other computer.");
+		}
+	});
+
+	document.getElementById("set-save").addEventListener("click", async () => {
+		const code = await exportSession();
+		codeBox.value = code;
+		const blob = new Blob([code], { type: "text/plain" });
+		const a = document.createElement("a");
+		a.href = URL.createObjectURL(blob);
+		a.download = "ryan-login.txt";
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+		note("Saved ryan-login.txt. Move it to the other computer and use Load a file.");
+	});
+
+	document.getElementById("set-load").addEventListener("click", () => fileInput.click());
+	fileInput.addEventListener("change", () => {
+		const file = fileInput.files[0];
+		if (!file) return;
+		const reader = new FileReader();
+		reader.onload = async () => {
+			try {
+				await importSession(String(reader.result));
+				note("Imported from file. Reloading\u2026");
+				setTimeout(() => location.reload(), 600);
+			} catch {
+				note("That file didn't work. Make sure it's the login file you saved.");
+			}
+		};
+		reader.readAsText(file);
+		fileInput.value = "";
+	});
+
 	function setOpen(open) {
 		panel.hidden = !open;
 		btn.setAttribute("aria-expanded", open ? "true" : "false");
