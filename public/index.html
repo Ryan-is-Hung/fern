@@ -429,7 +429,8 @@
 					const massNum = Math.round(parseFloat(mass.replace(/[\[\]]/g, "")));
 					const rows = [
 						["Atomic number", z],
-						["Average atomic mass", mass + " u"],
+						// Rounded to the hundredths place; [brackets] stay as whole mass numbers.
+						["Average atomic mass", (mass.startsWith("[") ? mass : (Math.round(parseFloat(mass) * 100 + 1e-6) / 100).toFixed(2)) + " u"],
 						["Protons", z],
 						["Electrons (neutral atom)", z],
 						["Neutrons (approx.)", massNum - z],
