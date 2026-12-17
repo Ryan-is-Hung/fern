@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>English 3H Study Notes</title>
+		<link rel="icon" type="image/svg+xml" href="/wontanium.svg" />
+		<style>
+			* { box-sizing: border-box; }
+			html { scroll-behavior: smooth; }
+			body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fff; color: #1f2937; line-height: 1.6; }
+			.wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+			header { display: flex; align-items: center; gap: 20px; padding: 22px 0; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; }
+			.brand { font-weight: 700; font-size: 17px; color: #111827; margin-right: auto; }
+			nav { display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
+			nav a { color: #4b5563; text-decoration: none; }
+			nav a:hover { color: #0f766e; }
+			nav a.home { color: #0f766e; font-weight: 600; }
+			.tags { display: flex; gap: 8px; margin: 34px 0 12px; }
+			.tag { font-size: 12px; font-weight: 600; color: #0f766e; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 999px; padding: 3px 11px; }
+			h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; color: #111827; letter-spacing: -0.01em; }
+			.lede { color: #4b5563; margin: 0 0 24px; max-width: 700px; }
+			h2 { font-size: 22px; margin: 48px 0 14px; color: #111827; }
+			h3 { font-size: 16px; margin: 26px 0 8px; color: #111827; }
+			.hint { font-size: 13px; color: #6b7280; margin: -6px 0 12px; }
+			.card { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+			.scroll { overflow-x: auto; }
+			table { width: 100%; border-collapse: collapse; font-size: 14px; }
+			th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+			th { font-size: 12px; color: #4b5563; background: #fafafa; font-weight: 600; }
+			tr:last-child td { border-bottom: 0; }
+			td b { color: #111827; }
+			ol, ul { padding-left: 22px; }
+			li { margin-bottom: 6px; }
+			.overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 8px; }
+			.overview div { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; }
+			.overview b { display: block; font-size: 26px; color: #0f766e; line-height: 1.1; }
+			.overview span { font-size: 13px; color: #4b5563; }
+
+			/* Practice */
+			#practice .panel { border: 1px solid #a7f3d0; border-radius: 14px; background: #f8fffc; padding: 18px; }
+			.modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+			.modes button, .units label { font: inherit; font-size: 13px; border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+			.modes button.on { background: #0f766e; border-color: #0f766e; color: #fff; }
+			.units { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #4b5563; margin-bottom: 12px; }
+			.units label { padding: 4px 10px; display: inline-flex; gap: 6px; align-items: center; }
+			.units input { accent-color: #0f766e; }
+			.stats { display: flex; gap: 16px; font-size: 13px; color: #4b5563; margin-bottom: 12px; flex-wrap: wrap; }
+			.stats b { color: #111827; }
+			.qcard { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px 20px; }
+			.qkind { font-size: 12px; font-weight: 600; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+			.qtext { font-size: 17px; color: #111827; margin-bottom: 14px; }
+			.qtext .sent { display: block; margin-top: 8px; padding: 10px 14px; background: #f9fafb; border-radius: 8px; font-size: 16px; }
+			.qtext u { text-decoration-color: #0f766e; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+			.blank { display: inline-block; min-width: 70px; border-bottom: 2px solid #0f766e; color: transparent; }
+			.opts { display: grid; gap: 8px; }
+			.opts button { text-align: left; font: inherit; font-size: 15px; padding: 11px 14px; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; color: #1f2937; cursor: pointer; display: flex; gap: 10px; align-items: baseline; }
+			.opts button:hover:not(:disabled) { border-color: #0f766e; background: #f0fdfa; }
+			.opts button .k { font-size: 12px; color: #9ca3af; min-width: 14px; }
+			.opts button:disabled { cursor: default; }
+			.opts button.right { border-color: #059669; background: #ecfdf5; color: #065f46; font-weight: 600; }
+			.opts button.wrong { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+			.fb { margin-top: 14px; display: none; }
+			.fb.show { display: block; }
+			.verdict { font-weight: 700; margin-bottom: 4px; }
+			.verdict.good { color: #059669; }
+			.verdict.bad { color: #dc2626; }
+			.fb ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: #374151; }
+			.fb li.ok { color: #065f46; }
+			.fb li.def { list-style: none; margin-left: -18px; margin-top: 6px; font-size: 13px; color: #6b7280; }
+			.next { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
+			.next button { font: inherit; font-size: 14px; font-weight: 600; background: #0f766e; color: #fff; border: 0; border-radius: 10px; padding: 9px 18px; cursor: pointer; }
+			.next button:hover { background: #115e59; }
+			.next button.ghost { background: #fff; color: #4b5563; border: 1px solid #d1d5db; font-weight: 500; }
+			.next small { font-size: 12px; color: #9ca3af; }
+
+			/* Vocab table controls */
+			.vtools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+			.vtools input { height: 34px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 13px; width: 200px; outline: none; }
+			.vtools input:focus { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+			.pos { font-size: 12px; color: #6b7280; font-style: italic; }
+			footer { margin-top: 56px; padding: 22px 0 40px; border-top: 1px solid #e5e7eb; font-size: 13px; color: #6b7280; }
+			@media (max-width: 640px) { h1 { font-size: 27px; } nav { gap: 12px; } }
+		</style>
+	</head>
+	<body>
+		<div class="wrap">
+			<header>
+				<div class="brand">English 3H Study Notes</div>
+				<nav aria-label="sections">
+					<a href="#practice">Practice</a>
+					<a href="#awakening">The Awakening</a>
+					<a href="#grammar">Grammar</a>
+					<a href="#vocab">Vocabulary</a>
+					<a href="/" class="home">&larr; Home</a>
+				</nav>
+			</header>
+
+			<main>
+				<div class="tags"><span class="tag">English 3H</span><span class="tag">Final Exam</span></div>
+				<h1>English 3H Final Exam Review</h1>
+				<p class="lede">Everything for the final in one place: <i>The Awakening</i>, grammar (phrases, clauses, and commas), and Vocabulary Workshop Level E, Units 1–5. Start with the endless practice quiz, then use the notes below to review anything you miss.</p>
+				<div class="overview">
+					<div><b>43</b><span>questions on <i>The Awakening</i></span></div>
+					<div><b>32</b><span>vocabulary questions (Units 1–5)</span></div>
+					<div><b>25</b><span>grammar questions</span></div>
+					<div><b>100</b><span>points, summative category</span></div>
+				</div>
+
+				<section id="practice">
+					<h2>Endless Practice Quiz</h2>
+					<p class="hint">New questions are generated every time, so the quiz never runs out. Choose an answer for instant feedback; the explanation covers every option. Keys 1–4 pick an answer, and Enter goes to the next question.</p>
+					<div class="panel">
+						<div class="modes" role="tablist">
+							<button data-mode="mixed" class="on">Mixed (like the exam)</button>
+							<button data-mode="vocab">Vocabulary</button>
+							<button data-mode="grammar">Grammar</button>
+							<button data-mode="awakening">The Awakening</button>
+						</div>
+						<div class="units" id="units">
+							Vocab units:
+							<label><input type="checkbox" value="1" checked />1</label>
+							<label><input type="checkbox" value="2" checked />2</label>
+							<label><input type="checkbox" value="3" checked />3</label>
+							<label><input type="checkbox" value="4" checked />4</label>
+							<label><input type="checkbox" value="5" checked />5</label>
+						</div>
+						<div class="stats">
+							<span>Correct: <b id="sc">0</b> / <b id="sa">0</b></span>
+							<span>Accuracy: <b id="sp">–</b></span>
+							<span>Streak: <b id="ss">0</b></span>
+							<span>Best streak: <b id="sb">0</b></span>
+						</div>
+						<div class="qcard">
+							<div class="qkind" id="qkind"></div>
+							<div class="qtext" id="qtext"></div>
+							<div class="opts" id="opts"></div>
+							<div class="fb" id="fb"><div class="verdict" id="verdict"></div><div id="explain"></div></div>
+							<div class="next"><button id="nextBtn">Next question</button><button id="resetBtn" class="ghost">Reset score</button><small id="nextHint"></small></div>
+						</div>
+					</div>
+				</section>
+
+				<section id="awakening">
+					<h2>The Awakening (Kate Chopin, 1899)</h2>
+					<p class="hint">Edna Pontellier, 28, awakens to her own desires and independence over one summer on Grand Isle and the winter after in New Orleans.</p>
+					<h3>Characters</h3>
+					<div class="card scroll"><table><thead><tr><th>Character</th><th>Who they are</th><th>ID clue</th></tr></thead><tbody id="tChars"></tbody></table></div>
+					<h3>Plot: Grand Isle (Ch. 1–16)</h3>
+					<ol id="tPlot1"></ol>
+					<h3>Plot: New Orleans (Ch. 17–39)</h3>
+					<ol id="tPlot2"></ol>
+					<h3>Symbols</h3>
+					<div class="card scroll"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody id="tSyms"></tbody></table></div>
+					<h3>Themes</h3>
+					<ul id="tThemes"></ul>
+					<h3>Key quotes</h3>
+					<div class="card scroll"><table><thead><tr><th>Quote</th><th>Speaker</th><th>Context</th></tr></thead><tbody id="tQuotes"></tbody></table></div>
+				</section>
+
+				<section id="grammar">
+					<h2>Grammar: Phrases, Clauses, and Commas</h2>
+					<p class="hint">Check two things: the word that starts the group, and whether the group has its own subject and verb. A phrase doesn't have one; a clause does.</p>
+					<div class="card scroll"><table>
+						<thead><tr><th>Type</th><th>What it is</th><th>Example (underlined)</th></tr></thead>
+						<tbody>
+							<tr><td><b>Prepositional phrase</b></td><td>Preposition + object, no verb</td><td>Edna swam <u>into the sea</u>.</td></tr>
+							<tr><td><b>Appositive phrase</b></td><td>Noun phrase that renames the noun next to it</td><td>Robert, <u>Madame Lebrun's son</u>, left.</td></tr>
+							<tr><td><b>Infinitive phrase</b></td><td>to + base verb</td><td>Edna wanted <u>to swim far out</u>.</td></tr>
+							<tr><td><b>Gerund phrase</b></td><td>-ing verb used as a NOUN</td><td><u>Painting in her studio</u> made Edna happy.</td></tr>
+							<tr><td><b>Participial phrase</b></td><td>-ing / -ed verb used as an ADJECTIVE</td><td><u>Feeling free</u>, Edna moved out.</td></tr>
+							<tr><td><b>Adverb clause</b></td><td>Subordinating conjunction + subject + verb</td><td><u>Although Léonce objected</u>, Edna moved.</td></tr>
+						</tbody>
+					</table></div>
+					<h3>Common traps</h3>
+					<ul>
+						<li><b>Gerund vs. participle:</b> both end in -ing. If you can replace the phrase with “it,” it's a gerund. If it describes a noun, it's a participle. <i>Swimming alone thrilled her</i> (gerund) vs. <i>Swimming alone, she felt powerful</i> (participle).</li>
+						<li><b>Infinitive vs. prepositional:</b> “to” + verb is an infinitive (<i>to swim</i>); “to” + noun is a prepositional phrase (<i>to the beach</i>).</li>
+						<li><b>Adverb clause vs. prepositional phrase:</b> <i>after the party</i> has no verb, so it's a phrase; <i>after the party ended</i> has a subject and verb, so it's a clause.</li>
+					</ul>
+					<h3>Comma rules</h3>
+					<div class="card scroll"><table><thead><tr><th>Situation</th><th>Rule</th><th>Example</th></tr></thead><tbody id="tRules"></tbody></table></div>
+				</section>
+
+				<section id="vocab">
+					<h2>Vocabulary Workshop Level E, Units 1–5</h2>
+					<p class="hint">These are the Enriched Edition word lists. On “Completing the Sentence” questions, find the context clue first: a synonym, an antonym, or a cause and effect.</p>
+					<div class="vtools">
+						<div class="modes" id="vunits" style="margin:0">
+							<button data-u="0" class="on">All</button><button data-u="1">Unit 1</button><button data-u="2">Unit 2</button><button data-u="3">Unit 3</button><button data-u="4">Unit 4</button><button data-u="5">Unit 5</button>
+						</div>
+						<input id="vsearch" type="search" placeholder="Search words" aria-label="Search words" />
+					</div>
+					<div class="card scroll"><table><thead><tr><th>Word</th><th>Unit</th><th>Meaning</th><th>Synonyms</th><th>Antonyms</th></tr></thead><tbody id="tVocab"></tbody></table></div>
+					<h3>Easily confused pairs</h3>
+					<ul>
+						<li><b>benevolent</b> (kind) vs. <b>malevolent</b> (wishing harm): opposites</li>
+						<li><b>belligerent</b> and <b>truculent</b>: both mean hostile or aggressive</li>
+						<li><b>meticulous</b> vs. <b>scrupulous</b>: both mean careful, but scrupulous adds honesty</li>
+						<li><b>facile</b> (easy but shallow) vs. <b>feasible</b> (possible)</li>
+						<li><b>inclement</b> (stormy weather) vs. <b>clemency</b> (mercy)</li>
+						<li><b>temerity</b> (reckless boldness) vs. <b>fortitude</b> (courage to endure)</li>
+						<li><b>stolid</b> (shows no emotion) vs. <b>dour</b> (gloomy)</li>
+						<li><b>impervious</b> (not affected) vs. <b>invulnerable</b> (can't be harmed) vs. <b>indomitable</b> (can't be defeated in spirit) vs. <b>infallible</b> (never wrong)</li>
+						<li><b>averse</b> (unwilling) vs. <i>adverse</i> (harmful); <b>assent</b> (agreement) vs. <i>ascent</i> (a climb)</li>
+					</ul>
+				</section>
+			</main>
+			<footer>English 3H final review · <a href="/" style="color:#0f766e">Back to Periodic Table Study Notes</a></footer>
+		</div>
+
+		<script src="/english-data.js"></script>
+		<script src="/english-quiz.js"></script>
+		<script>
+			"use strict";
+			(function () {
+				function $(id) {
+					return document.getElementById(id);
+				}
+				function esc(s) {
+					return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+				}
+				function rows(id, data) {
+					$(id).innerHTML = data
+						.map(function (r) {
+							return "<tr>" + r.map(function (c, i) {
+								return "<td>" + (i === 0 ? "<b>" + c + "</b>" : c) + "</td>";
+							}).join("") + "</tr>";
+						})
+						.join("");
+				}
+				function items(id, data) {
+					$(id).innerHTML = data.map(function (x) {
+						return "<li>" + x + "</li>";
+					}).join("");
+				}
+				rows("tChars", AW_CHARACTERS);
+				items("tPlot1", AW_PLOT1);
+				items("tPlot2", AW_PLOT2);
+				rows("tSyms", AW_SYMBOLS);
+				items("tThemes", AW_THEMES);
+				rows("tQuotes", AW_QUOTES);
+				rows("tRules", GR_RULES);
+
+				// Vocab table
+				var vUnit = 0;
+				function drawVocab() {
+					var q = $("vsearch").value.trim().toLowerCase();
+					$("tVocab").innerHTML = EnglishQuiz.WORDS.filter(function (w) {
+						return (!vUnit || w.unit === vUnit) && (!q || (w.word + " " + w.def + " " + w.syn.join(" ")).toLowerCase().indexOf(q) >= 0);
+					})
+						.map(function (w) {
+							return "<tr><td><b>" + esc(w.word) + '</b> <span class="pos">' + esc(w.pos) + ".</span></td><td>" + w.unit + "</td><td>" + esc(w.def) + "</td><td>" + esc(w.syn.join(", ")) + "</td><td>" + esc(w.ant.join(", ") || "–") + "</td></tr>";
+						})
+						.join("");
+				}
+				document.querySelectorAll("#vunits button").forEach(function (b) {
+					b.addEventListener("click", function () {
+						document.querySelectorAll("#vunits button").forEach(function (x) {
+							x.classList.toggle("on", x === b);
+						});
+						vUnit = +b.dataset.u;
+						drawVocab();
+					});
+				});
+				$("vsearch").addEventListener("input", drawVocab);
+				drawVocab();
+
+				// Quiz
+				var mode = "mixed";
+				var cur = null;
+				var answered = false;
+				var S = { c: 0, a: 0, s: 0, b: 0 };
+				try {
+					var saved = JSON.parse(localStorage.getItem("eng3h-score") || "null");
+					if (saved) S = saved;
+				} catch (e) {}
+				function save() {
+					try {
+						localStorage.setItem("eng3h-score", JSON.stringify(S));
+					} catch (e) {}
+				}
+				function stats() {
+					$("sc").textContent = S.c;
+					$("sa").textContent = S.a;
+					$("sp").textContent = S.a ? Math.round((100 * S.c) / S.a) + "%" : "–";
+					$("ss").textContent = S.s;
+					$("sb").textContent = S.b;
+				}
+				function units() {
+					var u = [];
+					document.querySelectorAll("#units input:checked").forEach(function (i) {
+						u.push(+i.value);
+					});
+					return u.length ? u : [1, 2, 3, 4, 5];
+				}
+				function show() {
+					cur = EnglishQuiz.next(mode, units());
+					answered = false;
+					$("qkind").textContent = cur.kind;
+					$("qtext").innerHTML = cur.prompt;
+					$("fb").classList.remove("show");
+					$("nextHint").textContent = "";
+					$("opts").innerHTML = "";
+					cur.options.forEach(function (o, i) {
+						var b = document.createElement("button");
+						b.innerHTML = '<span class="k">' + (i + 1) + "</span><span>" + esc(o) + "</span>";
+						b.addEventListener("click", function () {
+							choose(i);
+						});
+						$("opts").appendChild(b);
+					});
+				}
+				function choose(i) {
+					if (answered) return;
+					answered = true;
+					var btns = $("opts").querySelectorAll("button");
+					var right = cur.options[i] === cur.answer;
+					btns.forEach(function (b, j) {
+						b.disabled = true;
+						if (cur.options[j] === cur.answer) b.classList.add("right");
+						else if (j === i) b.classList.add("wrong");
+					});
+					S.a++;
+					if (right) {
+						S.c++;
+						S.s++;
+						if (S.s > S.b) S.b = S.s;
+					} else S.s = 0;
+					save();
+					stats();
+					$("verdict").textContent = right ? pick(["Correct!", "Nice!", "That's right.", "Got it!"]) : "Not quite. The answer is “" + cur.answer + ".”";
+					$("verdict").className = "verdict " + (right ? "good" : "bad");
+					$("explain").innerHTML = cur.explain;
+					$("fb").classList.add("show");
+					$("nextHint").textContent = "Press Enter for the next question";
+				}
+				function pick(a) {
+					return a[Math.floor(Math.random() * a.length)];
+				}
+				document.querySelectorAll("#practice .modes button").forEach(function (b) {
+					b.addEventListener("click", function () {
+						document.querySelectorAll("#practice .modes button").forEach(function (x) {
+							x.classList.toggle("on", x === b);
+						});
+						mode = b.dataset.mode;
+						$("units").style.display = mode === "grammar" || mode === "awakening" ? "none" : "";
+						show();
+					});
+				});
+				document.querySelectorAll("#units input").forEach(function (i) {
+					i.addEventListener("change", function () {
+						if (mode === "vocab") show();
+					});
+				});
+				$("nextBtn").addEventListener("click", show);
+				$("resetBtn").addEventListener("click", function () {
+					S = { c: 0, a: 0, s: 0, b: 0 };
+					save();
+					stats();
+				});
+				document.addEventListener("keydown", function (e) {
+					if (e.target.tagName === "INPUT") return;
+					if (e.key >= "1" && e.key <= "4" && cur) choose(+e.key - 1);
+					else if (e.key === "Enter" && answered) show();
+				});
+				stats();
+				show();
+			})();
+		</script>
+	</body>
+</html>
