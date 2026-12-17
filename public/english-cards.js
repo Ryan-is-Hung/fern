@@ -33,12 +33,13 @@
 		"#cards .prog{font-size:13px;color:#4b5563;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}" +
 		"#cards .bar{height:6px;background:#f0f1f3;border-radius:99px;overflow:hidden;margin-bottom:12px}" +
 		"#cards .bar i{display:block;height:100%;background:#0f766e;width:0;transition:width .2s}" +
+		"#cards{-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}" +
 		"#cards .empty{padding:40px 20px;text-align:center;color:#4b5563;border:1px dashed #d1d5db;border-radius:16px}";
 	document.head.appendChild(css);
 
 	root.innerHTML =
 		"<h2>Vocabulary Flashcards</h2>" +
-		'<p class="hint">Click a card (or press Space) to flip it. Use ← → to move between cards. Mark each word “Got it” or “Still learning,” then switch to “Still learning” to drill only the words you missed. Your marks are saved in this browser.</p>' +
+		'<p class="hint">Tap anywhere on the card area (or press Space) to flip. Cards come in random order. Use ← → to move between cards. Mark each word “Got it” or “Still learning,” then switch to “Still learning” to drill only the words you missed. Your marks are saved in this browser.</p>' +
 		'<div class="ctools" id="cUnits"><button data-u="0" class="on">All units</button><button data-u="1">Unit 1</button><button data-u="2">Unit 2</button><button data-u="3">Unit 3</button><button data-u="4">Unit 4</button><button data-u="5">Unit 5</button></div>' +
 		'<div class="ctools"><span class="hint" style="margin:0">Show:</span><button data-f="all" class="on">All words</button><button data-f="learn">Still learning</button><button data-f="new">Not marked yet</button><span class="sep"></span><span class="hint" style="margin:0">Front:</span><button data-s="word" class="on">Word</button><button data-s="def">Definition</button><span class="sep"></span><button id="cShuffle">Shuffle</button><button id="cResetMarks">Clear marks</button></div>' +
 		'<div class="prog"><span id="cPos"></span><span id="cCounts"></span></div><div class="bar"><i id="cBar"></i></div>' +
@@ -79,7 +80,7 @@
 			if (filter === "new") return !marks[w.word];
 			return true;
 		});
-		deck = keepOrder ? list : list;
+		deck = shuffle(list);
 		i = 0;
 		flipped = false;
 		draw();
@@ -116,8 +117,7 @@
 			'<div class="row"><b>Antonyms:</b> ' + esc(w.ant.join(", ") || "none listed") + "</div>" +
 			'<div class="ex">' + esc(w.sent.replace("___", w.word)) + "</div>";
 		stage.innerHTML =
-			'<div class="scene"><div class="card3d' + (flipped ? " flip" : "") + '" id="c3d"><div class="face">' + front + '<span class="tap">Click to flip</span></div><div class="face back">' + back + "</div></div></div>";
-		$("c3d").addEventListener("click", flip);
+			'<div class="scene"><div class="card3d' + (flipped ? " flip" : "") + '" id="c3d"><div class="face">' + front + '<span class="tap">Tap to flip</span></div><div class="face back">' + back + "</div></div></div>";
 		$("cPos").textContent = "Card " + (i + 1) + " of " + deck.length;
 	}
 	function flip() {
@@ -193,6 +193,12 @@
 	$("cLearn").addEventListener("click", function () {
 		markCard("learn");
 	});
+	// Tap or click anywhere in the flashcard area (except on a button) to flip.
+	root.addEventListener("click", function (e) {
+		if (e.target.closest("button")) return;
+		flip();
+	});
+
 	// Keyboard only when the cards are on screen, so it doesn't clash with the quiz keys.
 	document.addEventListener("keydown", function (e) {
 		if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
